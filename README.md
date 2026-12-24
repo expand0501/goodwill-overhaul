@@ -5,6 +5,7 @@ matter to a personal grudge. With this mod they forgive you:
 
 - **Accidents:** hit a neutral or friendly NPC, put your weapon away in time, and the group calms down.
 - **Disguise:** what you did in disguise is forgiven when you leave the map, unless your cover was blown.
+- **Unseen kills:** a kill that no comrade of the victim saw or heard costs no goodwill or reputation.
 
 [Download the latest release](https://github.com/expand0501/second-chance/releases/latest).
 
@@ -22,5 +23,6 @@ By Expand. Ideas from Smart Standdown by Jack_Harris and Goodwill Reset by eslid
 
 - **Случайность:** вы попали в нейтрального или дружественного NPC и вовремя убрали оружие.
 - **Маскировка:** сделанное под маскировкой прощается, когда вы покидаете локацию, если вас не раскрыли.
+- **Незамеченные убийства:** если никто из товарищей жертвы ничего не видел и не слышал, отношение и репутация не падают.
 
 [Скачать последнюю версию](https://github.com/expand0501/second-chance/releases/latest) · [Инструкция на русском](src/README_RU.txt)

@@ -1,7 +1,7 @@
 # Second Chance
 
 Goal: NPCs forgive an accidental hit when the player puts the weapon away in time, and what the player did in disguise
-when they leave the map. Working title. Built from `mods\disguise-grudges` (never committed or released), which it replaces.
+when they leave the map; a kill nobody noticed costs nothing. Working title. Built from `mods\disguise-grudges` (never committed or released), which it replaces.
 
 ## Decisions (Expand's yes: 2026-12-24)
 
@@ -10,16 +10,26 @@ when they leave the map. Working title. Built from `mods\disguise-grudges` (neve
   is within the limit. Once per group and map visit (**fixed**); a hit that made nobody hostile doesn't use it up.
 - **Disguise rule:** personal goodwill lost through own hits and kills in disguise, minus what the accident rule gave
   back, returns on arrival on another map. Until then everyone stays hostile.
-- Untouched (**fixed**): faction goodwill, reputation, hostility set by scripts; never above the goodwill before the hit.
+- **Unseen kill rule** (0.2.0): witness = living, non-companion NPC of the victim's faction or AI group that sees the player
+  or the victim, or is within `hear_dist` of the player at a hit without silencer (melee is silent, grenades are loud).
+  Checked at the first hit on a non-hostile NPC and at every kill by the player, hostile victims included. No witness:
+  faction goodwill, reputation and the group's personal goodwill are not lost. A witness: all losses stay for good, no
+  time to silence him (Expand dropped that idea). A wounded living victim keeps his group's grudge until he dies.
+  Companions' kills cost the same as before (Expand). Not returned: personal loss (up to 100 per hit or kill) of groups
+  that were hostile already. Arena kills are left to GAMMA.
+- Untouched (**fixed**): hostility set by scripts; the accident and disguise rules also leave faction goodwill and
+  reputation alone; never above the goodwill before the hit.
 - **MCM** `accidents` (on; off: holstering does nothing), `max_hits` (3), `holster_time` (30 s), `disguise` (on; off:
   leaving does nothing), `expose_keeps` (on: cover blown = the disguise rule forgives nothing of that visit; off: what
-  was done before is still forgiven), `debug` (off). Exposure never affects accidents. No master switch or balance
-  preset: two switches and two values, as approved.
+  was done before is still forgiven), `unseen` (on; off: kills cost what they cost in GAMMA), `hearing` (on; off: only
+  sight counts), `hear_dist` (50 m), `debug` (off; also logs the time of each pass). Exposure never affects accidents. No master switch or balance
+  preset: three rules with few values, as approved.
 - **Fixed** (script): `CHECK_TIME` 1 s between the two readings, `SAME_SHOT` 50 ms (buckshot counts as one hit).
 - A bleeding victim's death counts by the disguise worn for the last hit, not at death.
 - Costly method, approved for this use only: one pass over `db.OnlineStalkers` per check, at most about one check per
   second, opened only by the player's hit on a non-hostile NPC (or its open accident) or any stalker while disguised.
-  Late disguised kills (bleeding) take one pass each.
+  Late disguised kills (bleeding) take one pass each. Witness rule: one pass at the first hit on a non-hostile NPC (plus
+  the goodwill check) and one per kill by the player; hits on hostile NPCs scan nothing.
 - NPCs don't recognise the same disguise later: idea for a later version, needs its own design.
 
 ## Files
@@ -32,12 +42,14 @@ when they leave the map. Working title. Built from `mods\disguise-grudges` (neve
 ## Dependencies and conflicts
 
 - Modded exes (`actor_on_changed_slot`). Wraps `gameplay_disguise.expose_actor`; reads `is_actor_disguised`.
+- Unregisters GAMMA's `grok_killing_friends_reduces_goodwill.relation_kill_check` from `npc_on_death_callback` and calls it
+  itself, because callback order is undefined. Another mod that re-registers a wrapped copy would charge twice.
 - Smart Standdown and Goodwill Reset (ModDB) zero personal goodwill, quest hostility included: don't use together.
 
 ## Related installed mods
 
 - G.A.M.M.A. Disguise does not remove patches: the `gameplay_disguise.script` that loads (profile `Claude Test`).
-- G.A.M.M.A. Killing Friends Reduces Goodwill: faction goodwill and reputation for kills, left alone.
+- G.A.M.M.A. Killing Friends Reduces Goodwill: faction goodwill and reputation for kills, called by our script.
 - G.A.M.M.A. Economy: `game_relations.ltx`, the penalties read by the mod.
 - Arena Reforged, Tosox Mini Mods Repo, FDDA Redone: patch other functions of `gameplay_disguise`.
 - AlifeTactics: makes a squad hostile that sees the player at a body; such a loss inside an open check counts as ours
@@ -45,7 +57,9 @@ when they leave the map. Working title. Built from `mods\disguise-grudges` (neve
 
 ## Open items
 
-- 0.1.0 is not tested in game (`tests.md`). Unknown: how fast NPCs stop fighting after forgiving.
+- 0.2.0 is not tested in game (`tests.md`). Unknown: how fast NPCs stop fighting after forgiving.
 - Known gap: hostility a script sets above the engine's limit (-3000), e.g. `set_relation(enemy)` = -1000, on an NPC that
   also holds a recorded grudge can be softened when that grudge is forgiven.
+- Known gap: quest hostility set while a victim bleeds out is lifted to the engine's limit by the kill penalty and then
+  looks like an ordinary grudge.
 - GitHub repository not created (ask public / private).

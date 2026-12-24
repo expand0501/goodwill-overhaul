@@ -3,10 +3,11 @@ local T = require("harness")
 
 local function world(o)
 	o = o or {}
-	local w = { cb = {}, npc = {}, disguised = true, level = "l01", time = 100000, ui = false, timer = nil, reads = 0, faction = o.faction or 0 }
+	local w = { rep = 0, tax = 0, objects = {}, cb = {}, npc = {}, disguised = true, level = "l01", time = 100000, ui = false, timer = nil, reads = 0, faction = o.faction or 0 }
 	local relation = { enemy = 2, neutral = 1, friend = 0 }
 	local mt = {}
-	local actor = { id = function() return 0 end }
+	local function at(x) return { x = x, distance_to_sqr = function(_, p) return (x - p.x) ^ 2 end } end
+	local actor = { id = function() return 0 end, character_community = function() return "stalker" end, position = function() return at(0) end }
 	w.db = { actor = actor, storage = {}, OnlineStalkers = {} }
 	local function clamp(v) return math.max(-3000, math.min(2000, v)) end
 	function w.add(id, group, good)
@@ -21,7 +22,13 @@ local function world(o)
 		n.alive = function() return n.live end
 		n.goodwill = function() w.reads = w.reads + 1 return n.good end
 		n.relation = function() return n.good + w.faction <= -1000 and relation.enemy or relation.neutral end
-		n.community = function() return "dolg" end
+		n.comm = "dolg"
+		n.community = function() return n.comm end
+		n.character_community = n.community
+		n.x = 500
+		n.position = function() return at(n.x) end
+		n.has_info = function() return n.companion or false end
+		n.see = function(_, o) w.looks = (w.looks or 0) + 1 return n.sees == (o == actor and "actor" or o.id()) end
 		n.force_set_goodwill = function(_, v) n.good = v - w.faction end
 		w.npc[id] = n
 		w.db.storage[id] = { object = n }
@@ -39,9 +46,15 @@ local function world(o)
 	w.env = T.load_script("second_chance", {
 		db = w.db, AC_ID = 0, game_object = relation, gameplay_disguise = gd, printf = function() end,
 		time_global = function() return w.time end, Check_UI = function() return w.ui end,
-		IsStalker = function() return true end, level = { name = function() return w.level end },
-		ui_mcm = { get = function(p) return w.cfg[p:match("/(.+)")] end },
-		ini_sys = { r_float_ex = function(_, _, k) return k == "enemy_kill_goodwill" and -100 or -2000 end,
+		IsStalker = function() return true end, level = { name = function() return w.level end, object_by_id = function(id) return w.objects[id] end },
+		hit = { wound = 1, strike = 2 }, IsWeapon = function(o) return o.gun end, IsMelee = function(o) return o.knife end,
+		character_community = function(n) return n.character_community() end, has_alife_info = function() return w.arena end,
+		game_relations = { is_factions_friends = function() return false end, is_factions_enemies = function() return w.enemies or false end },
+		game_statistics = { actor_statistics = { killed_stalkers_n = { rept = -75 } }, increment_reputation = function(v) w.rep = w.rep + v end },
+		grok_killing_friends_reduces_goodwill = { relation_kill_check = function() w.tax = w.tax + 1 end },
+		UnregisterScriptCallback = function(_, f) w.removed = f end,
+		ui_mcm = { get = function(p) local k = p:match("/(.+)") if k == "unseen" then return w.cfg.unseen or false end return w.cfg[k] end },
+		ini_sys = { r_float_ex = function(_, _, k) if k:find("attack_reputation") then return -350 end return k == "enemy_kill_goodwill" and -100 or -2000 end,
 			r_string_ex = function() return "-3000, 2000" end },
 		-- counts like the event queue of _g.script, including its double count when an event removes itself
 		CreateTimeEvent = function(_, _, _, f)
@@ -58,15 +71,20 @@ local function world(o)
 	})
 	w.env.on_game_start()
 	w.cb.actor_on_first_update()
-	function w.hit(id)
+	w.objects[7] = { gun = true, weapon_is_silencer = function() return true end }
+	w.objects[8] = { gun = true, weapon_is_silencer = function() return false end }
+	function w.hit(id, weapon, fatal)
 		local n = w.npc[id]
-		w.cb.npc_on_before_hit(n, { draftsman = actor })
+		w.cb.npc_on_before_hit(n, { draftsman = actor, type = 0, weapon_id = weapon or 7 })
+		if fatal then return end -- the engine registers no attack for a hit that kills
+		if n.relation() ~= relation.enemy then w.rep = w.rep - 350 end
 		punish(n, n.relation() == relation.enemy and -100 or -2000)
 	end
 	function w.kill(id)
 		local n = w.npc[id]
 		n.live = false
 		punish(n, n.relation() == relation.enemy and -100 or -2000, n)
+		if not w.enemies then w.rep = w.rep - 75 end
 		w.cb.npc_on_death_callback(n, actor)
 	end
 	function w.holster() w.cb.actor_on_changed_slot(0, nil) end
@@ -283,6 +301,129 @@ T.test("bleeding out counts by the disguise worn for the hit", function()
 	w = plain({ accidents = false }) w.disguised = true
 	w.hit(1) w.tick() w.disguised = false w.reload() w.kill(1) w.travel("l02")
 	T.eq(w.npc[2].good, 300, "shot in disguise: forgiven")
+end)
+
+local function stealth(cfg)
+	cfg = cfg or {}
+	if cfg.unseen == nil then cfg.unseen = true end
+	local w = world({ cfg = cfg })
+	w.disguised = false
+	w.add(1, 1) w.add(2, 1, 300) w.add(3, 2)
+	return w
+end
+
+T.test("unseen: one-shot kill costs nothing", function()
+	local w = stealth() w.hit(1, 7, true) w.kill(1) w.tick()
+	T.eq(w.npc[2].good, 300) T.eq(w.rep, 0) T.eq(w.tax, 0)
+end)
+
+T.test("unseen: several hits, a save in between, still nothing", function()
+	local w = stealth() w.hit(1) w.wait(1500) w.tick() w.reload() w.hit(1) w.kill(1) w.tick()
+	T.eq(w.npc[2].good, 300) T.eq(w.rep, 0) T.eq(w.tax, 0)
+end)
+
+T.test("seen at the kill: all losses stay, also after killing the witness", function()
+	for _, what in ipairs({ "actor", 1 }) do
+		local w = stealth() w.npc[2].sees = what
+		w.hit(1) w.kill(1)
+		T.eq(w.npc[2].good, -1800) T.eq(w.rep, -425) T.eq(w.tax, 1)
+		w.hit(2) w.kill(2)
+		T.eq(w.tax, 1, "nobody saw the second kill") T.eq(w.rep, -425)
+	end
+end)
+
+T.test("seen at the first hit only: the kill still counts", function()
+	local w = stealth() w.npc[2].sees = "actor" w.hit(1) w.npc[2].sees = nil w.wait(5000) w.tick() w.hit(1) w.kill(1)
+	T.eq(w.tax, 1) T.ok(w.npc[2].good < -1000)
+end)
+
+T.test("witness: same faction in another group yes; companion, other faction, dead no", function()
+	local w = stealth() w.npc[3].sees = "actor" w.hit(1, 7, true) w.kill(1) T.eq(w.tax, 1, "same faction")
+	w = stealth() w.npc[3].sees = "actor" w.npc[3].companion = true w.hit(1, 7, true) w.kill(1) T.eq(w.tax, 0, "companion")
+	w = stealth() w.npc[3].sees = "actor" w.npc[3].comm = "freedom" w.hit(1, 7, true) w.kill(1) T.eq(w.tax, 0, "other faction")
+	w = stealth() w.npc[3].sees = "actor" w.npc[3].live = false w.hit(1, 7, true) w.kill(1) T.eq(w.tax, 0, "dead")
+end)
+
+T.test("hearing: loud and near only, grenades are loud, melee is not, switch", function()
+	local function run(weapon, x, cfg)
+		local w = stealth(cfg) w.npc[3].x = x w.hit(1, weapon, true) w.kill(1) return w.tax
+	end
+	T.eq(run(8, 50), 1, "loud near") T.eq(run(8, 51), 0, "loud far") T.eq(run(7, 5), 0, "silenced")
+	T.eq(run(99, 10), 1, "grenade") T.eq(run(8, 10, { hearing = false }), 0, "off") T.eq(run(8, 90, { hear_dist = 100 }), 1, "distance")
+	local w = stealth() w.npc[3].x = 5
+	w.cb.npc_on_before_hit(w.npc[1], { draftsman = w.db.actor, type = 1, weapon_id = 8 }) w.kill(1)
+	T.eq(w.tax, 0, "stab")
+end)
+
+T.test("unseen: hostile NPCs cost nothing either, and hits on them scan nothing", function()
+	local w = stealth() w.enemies = true
+	for i = 1, 3 do w.npc[i].good = -2500 end
+	for _ = 1, 30 do w.hit(1) w.wait(200) w.tick() end
+	T.eq(w.reads, 0) T.eq(w.looks, nil)
+	w.kill(1) T.eq(w.tax, 0)
+	w.npc[3].sees = "actor" w.hit(2) w.kill(2) T.eq(w.tax, 1)
+end)
+
+T.test("a wounded survivor keeps the group hostile until it dies", function()
+	local w = stealth() w.add(4, 1)
+	w.hit(1) w.hit(2) w.kill(2)
+	T.eq(w.tax, 0) T.ok(w.npc[4].good < -1000, "the first victim lives")
+	w.kill(1) T.eq(w.npc[4].good, 0) T.eq(w.rep, 0)
+end)
+
+T.test("a wounded survivor killed by someone else also frees the group", function()
+	local w = stealth() w.add(4, 1)
+	w.hit(1) w.hit(2) w.kill(2) w.npc[1].live = false
+	w.cb.npc_on_death_callback(w.npc[1], w.npc[3])
+	T.eq(w.npc[4].good, 0)
+end)
+
+T.test("a friend that stays friendly after a hit: everything returns", function()
+	local w = stealth() w.faction = 3000 w.npc[1].good = 2000 w.npc[2].good = 1800
+	w.hit(1) T.eq(w.npc[1].good, 0) w.wait(1500) w.tick() w.reload()
+	w.hit(1) w.wait(1500) w.tick() w.hit(1, 7, true) w.kill(1)
+	T.eq(w.npc[2].good, 1800) T.eq(w.rep, 0)
+end)
+
+T.test("accident forgiven, then an unseen kill: the reputation returns too, unless the hit was seen", function()
+	local w = stealth() w.hit(1) w.holster() T.eq(w.npc[1].good, 0)
+	w.wait(5000) w.tick() w.hit(1, 7, true) w.kill(1)
+	T.eq(w.rep, 0) T.eq(w.npc[2].good, 300)
+	w = stealth() w.npc[2].sees = "actor" w.hit(1) w.holster() w.npc[2].sees = nil
+	w.wait(5000) w.tick() w.hit(1, 7, true) w.kill(1)
+	T.eq(w.rep, -350) T.eq(w.tax, 0) T.eq(w.npc[2].good, 300)
+	w = stealth() w.add(4, 1) w.hit(1) w.holster() w.wait(5000) w.tick() w.hit(2, 7, true) w.kill(2)
+	T.eq(w.npc[4].good, 0, "a forgiven wound does not hold the group back")
+end)
+
+T.test("unseen in disguise: not given back twice; quest hostility stays", function()
+	local w = stealth() w.disguised = true w.add(4, 1)
+	w.hit(1) w.wait(1100) w.tick() w.npc[4].good = -5000 w.hit(1) w.kill(1) w.tick()
+	T.eq(w.npc[2].good, 300) T.ok(w.npc[4].good <= -3000)
+	w.npc[2].good = -500 w.travel("l02") T.eq(w.npc[2].good, -500)
+end)
+
+T.test("switch off, arena, killer not the player: GAMMA's penalty runs once", function()
+	local w = stealth({ unseen = false }) w.hit(1) w.kill(1) T.eq(w.tax, 1) T.eq(w.rep, -425)
+	w = stealth() w.arena = true w.hit(1, 7, true) w.kill(1) T.eq(w.tax, 1)
+	w = stealth() w.cb.npc_on_death_callback(w.npc[1], w.npc[3]) T.eq(w.tax, 1) T.ok(w.removed)
+end)
+
+T.test("a fight after a kill, or after too many hits, needs no checks", function()
+	local w = plain() w.hit(1) w.kill(1) w.wait(1100) w.tick()
+	local reads = w.reads
+	for _ = 1, 20 do w.hit(2) w.wait(1100) w.tick() end
+	T.eq(w.reads, reads, "after a kill")
+	w = plain({ holster_time = 120 }) for _ = 1, 4 do w.hit(1) w.wait(1100) w.tick() end
+	reads = w.reads
+	for _ = 1, 20 do w.hit(1) w.wait(1100) w.tick() end
+	T.eq(w.reads, reads, "after too many hits")
+end)
+
+T.test("a save made with 0.1.0 loads", function()
+	local w = stealth() w.hit(1)
+	local m = {} w.cb.save_state(m) m.second_chance.cases = nil w.cb.load_state(m)
+	w.hit(1) w.kill(1) T.eq(w.tax, 0)
 end)
 
 return T.run()

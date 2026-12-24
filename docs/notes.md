@@ -9,6 +9,10 @@ Engine: `reference\repos\xray-monolith-baseline\src\xrGame`, read 2026-12-24.
 - Order for a hit: `npc_on_before_hit` (`ai_stalker_fire.cpp`), then ATTACK (`entity_alive.cpp`, `Hit`), same call.
 - Order for a death: KILL, then the death callback (`entity_alive.cpp`, `Die`). Death arrives as an event after the hit.
   The victim's own goodwill is not changed by KILL, so its relation in the callback is the one the penalty used.
+- A hit that kills registers no ATTACK (`g_Alive()` is health > 0, checked after the hit): no first-hit penalty then.
+- ATTACK also takes reputation (`free_*_attack_reputation`, neutral -350, friend -500).
+- `npc:see(obj)` = visual memory flag (`visible_now`), kept for a short time after losing sight; works for a dead `obj`.
+- `axr_main.make_callback` walks a table with `pairs`: the order of handlers is undefined.
 - Personal goodwill is clamped to `personal_goodwill_limits` (-3000, 2000), but not by `force_set_goodwill`. A value
   below the limit was therefore forced by a script, e.g. -5000 in `dialogs_agr_u.script`.
 - `force_set_goodwill(sum)` stores `sum - faction goodwill - faction relation`; `get_general_goodwill_between` returns

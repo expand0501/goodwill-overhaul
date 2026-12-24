@@ -1,10 +1,10 @@
-Second Chance 0.1.0 by Expand
+Second Chance 0.2.0 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
 WHAT IT DOES
 One stray bullet normally makes an NPC and their group hostile to you for good.
 The game also ignores disguises: NPCs you attacked in one hate you in any outfit.
-With this mod they forgive you in two cases.
+With this mod they forgive you in two cases, and unseen kills cost you nothing.
 
 1. Accident. You hit a neutral or friendly NPC and put your weapon away.
    By default: at most 3 hits, within 30 seconds, and nobody in the group killed.
@@ -13,13 +13,19 @@ With this mod they forgive you in two cases.
 2. Disguise. What you did in disguise is forgiven when you leave the map. Until
    then everyone stays hostile. If your cover is blown, nothing you did in
    disguise on that visit is forgiven (can be changed).
+3. Unseen kill. If no comrade of the victim noticed, a kill costs no goodwill,
+   faction goodwill or reputation. A comrade notices when he sees you or the
+   victim, or is within 50 m of you when you fire without a silencer. Then you
+   lose everything as usual, also if you kill him afterwards. A wounded victim
+   keeps his group hostile until he dies. Kills by your companions cost you the
+   same as before.
 
-Not forgiven: deliberate attacks without a disguise, and quest hostility.
-Faction goodwill and reputation are not given back.
+Not forgiven: other attacks without a disguise, and quest hostility.
+Rules 1 and 2 don't give back faction goodwill or reputation.
 
 SETTINGS (MCM > Second Chance)
-Both rules on or off, hits allowed, time to holster, Exposure keeps grudges,
-Debug log. Changes apply at once. Works without MCM on the default values.
+Each rule on or off, hits allowed, time to holster, Exposure keeps grudges,
+hearing on or off and its distance, Debug log. Changes apply at once. Works without MCM on the default values.
 
 INSTALL
 MO2, any priority. Safe to add or remove mid-playthrough. After removal, grudges

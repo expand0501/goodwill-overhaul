@@ -15,6 +15,16 @@ Disguise
 7. Kill with one shot; kill by bleeding. Expected: the rest of the group is recorded both times.
 8. Get exposed, then leave. Expected: "cover was blown", still hostile. Repeat with "Exposure keeps grudges" off.
 
+Unseen kills (no disguise; the log names witnesses and the time of each pass in us)
+11. Kill a lone neutral with a silenced headshot, nobody near. Expected: "killed unseen", no goodwill loss message, faction
+    goodwill and reputation in the PDA unchanged.
+12. The same with a comrade looking at you or the victim. Expected: "is a witness", all losses. Kill him too: nothing returns.
+13. Unsilenced shot, comrade out of sight within 50 m, then farther than 50 m. Expected: witness, then unseen.
+14. Two hits before the kill, unseen, group members elsewhere. Expected: they are neutral again; note how fast.
+15. Normal shootout with enemies. Expected: "looked for witnesses" only at kills; note the times.
+16. A companion's kill of a neutral. Expected: the usual GAMMA loss.
+17. Anomaly's silent kills on: a silent kill still costs nothing, no errors.
+
 General
 9. Load a save made without the mod; new game; MCM page in English and Russian, change + Apply, Default.
 10. A firefight in disguise in a busy base with the debug log off. Expected: no stutter.
