@@ -1,0 +1,26 @@
+# Second Chance
+
+In S.T.A.L.K.E.R. Anomaly G.A.M.M.A. one stray bullet makes an NPC and their group hostile for good, and disguises don't
+matter to a personal grudge. With this mod they forgive you:
+
+- **Accidents:** hit a neutral or friendly NPC, put your weapon away in time, and the group calms down.
+- **Disguise:** what you did in disguise is forgiven when you leave the map, unless your cover was blown.
+
+[Download the latest release](https://github.com/expand0501/second-chance/releases/latest).
+
+Install with MO2; it can be added or removed mid-playthrough. See the
+[English instructions](src/README_EN.txt) or the [Russian instructions](src/README_RU.txt).
+
+Report issues with the MO2 profile, engine build, MCM settings and the relevant `[second_chance]` lines from the X-Ray log.
+
+By Expand. Ideas from Smart Standdown by Jack_Harris and Goodwill Reset by eslider.
+
+## По-русски
+
+Одна шальная пуля навсегда делает NPC и его группу враждебными, а маскировка на личную обиду не влияет. С этим модом
+вас прощают:
+
+- **Случайность:** вы попали в нейтрального или дружественного NPC и вовремя убрали оружие.
+- **Маскировка:** сделанное под маскировкой прощается, когда вы покидаете локацию, если вас не раскрыли.
+
+[Скачать последнюю версию](https://github.com/expand0501/second-chance/releases/latest) · [Инструкция на русском](src/README_RU.txt)

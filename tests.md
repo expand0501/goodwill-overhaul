@@ -1,0 +1,20 @@
+# In-game tests
+
+Turn the debug log on in MCM; search the log for `[second_chance]`.
+
+Accidents (no disguise)
+1. Hit a neutral NPC once, holster. Expected: "accident forgiven"; the group stops shooting. Note how long it takes.
+2. Hit again on the same visit, holster. Expected: still hostile.
+3. Hit another group 4 times, or holster after more than 30 s, or kill one of them. Expected: still hostile.
+4. Hit, open and close the inventory without holstering. Expected: still hostile; then holster: forgiven.
+5. Hit, save, load, holster within the time. Expected: forgiven.
+
+Disguise
+6. Disguised, not exposed: hit a neutral guard, get away, leave the map, come back. Expected: "given back" on arrival,
+   guards neutral again. Also with a save and load before leaving.
+7. Kill with one shot; kill by bleeding. Expected: the rest of the group is recorded both times.
+8. Get exposed, then leave. Expected: "cover was blown", still hostile. Repeat with "Exposure keeps grudges" off.
+
+General
+9. Load a save made without the mod; new game; MCM page in English and Russian, change + Apply, Default.
+10. A firefight in disguise in a busy base with the debug log off. Expected: no stutter.

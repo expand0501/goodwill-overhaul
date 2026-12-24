@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- Second Chance 0.1.0 by Expand -->
+<string_table>
+	<string id="ui_mcm_menu_second_chance">
+		<text>Second Chance</text>
+	</string>
+	<string id="ui_mcm_second_chance_title">
+		<text>Second Chance</text>
+	</string>
+	<string id="ui_mcm_second_chance_credits">
+		<text>Second Chance by Expand. NPCs forgive an accidental hit if you put your weapon away in time, and what you did in disguise once you leave the map. Changes apply at once.</text>
+	</string>
+	<string id="ui_mcm_second_chance_accidents">
+		<text>Forgive accidents</text>
+	</string>
+	<string id="ui_mcm_second_chance_accidents_desc">
+		<text>On: if you hit a neutral or friendly NPC and then put your weapon away, the NPC and their group forgive you. This works once per group on each visit to a map, and not if you killed one of them. Off: putting your weapon away changes nothing.</text>
+	</string>
+	<string id="ui_mcm_second_chance_max_hits">
+		<text>Accident: hits allowed</text>
+	</string>
+	<string id="ui_mcm_second_chance_max_hits_desc">
+		<text>How many of your shots or blows may hit the group and still count as an accident. A shotgun blast is one hit. Used only with "Forgive accidents" on.</text>
+	</string>
+	<string id="ui_mcm_second_chance_holster_time">
+		<text>Accident: time to holster (seconds)</text>
+	</string>
+	<string id="ui_mcm_second_chance_holster_time_desc">
+		<text>How long after the first hit you can still put your weapon away and be forgiven. Used only with "Forgive accidents" on.</text>
+	</string>
+	<string id="ui_mcm_second_chance_disguise">
+		<text>Forgive disguised grudges</text>
+	</string>
+	<string id="ui_mcm_second_chance_disguise_desc">
+		<text>On: NPCs made hostile by your hits and kills in disguise forgive you when you leave the map. Off: they stay hostile. Faction goodwill and reputation are never given back.</text>
+	</string>
+	<string id="ui_mcm_second_chance_expose_keeps">
+		<text>Exposure keeps grudges</text>
+	</string>
+	<string id="ui_mcm_second_chance_expose_keeps_desc">
+		<text>On: if your cover is blown, leaving the map forgives nothing you did on that visit. Off: what you did before you were exposed is still forgiven. Does not affect accidents.</text>
+	</string>
+	<string id="ui_mcm_second_chance_debug">
+		<text>Debug log</text>
+	</string>
+	<string id="ui_mcm_second_chance_debug_desc">
+		<text>Writes recorded and forgiven grudges to the game log. Only needed for bug reports.</text>
+	</string>
+</string_table>

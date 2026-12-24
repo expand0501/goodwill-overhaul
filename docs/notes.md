@@ -1,0 +1,19 @@
+# Technical notes
+
+Engine: `reference\repos\xray-monolith-baseline\src\xrGame`, read 2026-12-24.
+
+- `relation_registry_actions.cpp`, `Action`: ATTACK changes the personal goodwill of every member of the victim's
+  team / squad / group; the engine registers at most one attack per `min_attack_delta_time` (1 s). KILL does the same
+  without the victim. Penalty by relation (`game_relations.ltx`, `[action_points]`): neutral / friend -2000, enemy -100;
+  an attack on an NPC already fighting an enemy of the player costs 1.
+- Order for a hit: `npc_on_before_hit` (`ai_stalker_fire.cpp`), then ATTACK (`entity_alive.cpp`, `Hit`), same call.
+- Order for a death: KILL, then the death callback (`entity_alive.cpp`, `Die`). Death arrives as an event after the hit.
+  The victim's own goodwill is not changed by KILL, so its relation in the callback is the one the penalty used.
+- Personal goodwill is clamped to `personal_goodwill_limits` (-3000, 2000), but not by `force_set_goodwill`. A value
+  below the limit was therefore forced by a script, e.g. -5000 in `dialogs_agr_u.script`.
+- `force_set_goodwill(sum)` stores `sum - faction goodwill - faction relation`; `get_general_goodwill_between` returns
+  the same sum, so sum + n adds exactly n to the personal part. Works for offline NPCs.
+- The registry entry of an NPC is cleared when its server object is removed (`alife_monster_abstract.cpp`).
+- `actor_on_changed_slot(new_slot, new_obj, prev_slot, prev_obj)` (modded exes, `callbacks_gameobject.script`; engine:
+  `Inventory.cpp`): sent once the old item is hidden; `new_obj` is nil when the hands are empty. An inventory or dialog
+  that hides the weapon may send it too, hence the `Check_UI()` test.

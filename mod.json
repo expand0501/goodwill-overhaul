@@ -1,0 +1,12 @@
+{
+  "name": "Second Chance",
+  "version": "0.1.0",
+  "zip": "Second_Chance_by_Expand_{version}",
+  "versionFiles": [
+    "src/README_EN.txt",
+    "src/README_RU.txt",
+    "src/gamedata/scripts/second_chance.script",
+    "src/gamedata/configs/text/eng/ui_st_second_chance.xml",
+    "src/gamedata/configs/text/rus/ui_st_second_chance.xml"
+  ]
+}

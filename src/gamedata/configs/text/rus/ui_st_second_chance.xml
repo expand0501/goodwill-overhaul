@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- Second Chance 0.1.0 by Expand -->
+<string_table>
+	<string id="ui_mcm_menu_second_chance">
+		<text>Second Chance</text>
+	</string>
+	<string id="ui_mcm_second_chance_title">
+		<text>Second Chance</text>
+	</string>
+	<string id="ui_mcm_second_chance_credits">
+		<text>Second Chance от Expand. NPC прощают случайное попадание, если вы вовремя уберёте оружие, а сделанное под маскировкой - когда вы покидаете локацию. Изменения применяются сразу.</text>
+	</string>
+	<string id="ui_mcm_second_chance_accidents">
+		<text>Прощать случайные попадания</text>
+	</string>
+	<string id="ui_mcm_second_chance_accidents_desc">
+		<text>Вкл.: если вы попали в нейтрального или дружественного NPC и затем убрали оружие, он и его группа вас прощают. Действует один раз на группу за посещение локации и не действует, если вы кого-то из них убили. Выкл.: убранное оружие ничего не меняет.</text>
+	</string>
+	<string id="ui_mcm_second_chance_max_hits">
+		<text>Случайность: допустимо попаданий</text>
+	</string>
+	<string id="ui_mcm_second_chance_max_hits_desc">
+		<text>Сколько ваших выстрелов или ударов может попасть в группу, чтобы это ещё считалось случайностью. Выстрел дробью - одно попадание. Действует, только если включено "Прощать случайные попадания".</text>
+	</string>
+	<string id="ui_mcm_second_chance_holster_time">
+		<text>Случайность: время убрать оружие (секунды)</text>
+	</string>
+	<string id="ui_mcm_second_chance_holster_time_desc">
+		<text>Сколько времени после первого попадания можно убрать оружие и получить прощение. Действует, только если включено "Прощать случайные попадания".</text>
+	</string>
+	<string id="ui_mcm_second_chance_disguise">
+		<text>Прощать сделанное под маскировкой</text>
+	</string>
+	<string id="ui_mcm_second_chance_disguise_desc">
+		<text>Вкл.: NPC, ставшие враждебными из-за ваших попаданий и убийств под маскировкой, прощают вас, когда вы покидаете локацию. Выкл.: они остаются враждебными. Отношение группировки и репутация не возвращаются никогда.</text>
+	</string>
+	<string id="ui_mcm_second_chance_expose_keeps">
+		<text>Раскрытие сохраняет обиды</text>
+	</string>
+	<string id="ui_mcm_second_chance_expose_keeps_desc">
+		<text>Вкл.: если вас раскрыли, после ухода с локации ничего из сделанного за это посещение не прощается. Выкл.: сделанное до раскрытия всё равно прощается. На случайные попадания не влияет.</text>
+	</string>
+	<string id="ui_mcm_second_chance_debug">
+		<text>Отладочный лог</text>
+	</string>
+	<string id="ui_mcm_second_chance_debug_desc">
+		<text>Записывает в лог игры запомненные и прощённые обиды. Нужен только для сообщений об ошибках.</text>
+	</string>
+</string_table>
