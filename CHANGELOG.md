@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.3 (2026-12-25)
+
+- Fixed: a second unseen kill in a group also forgave what had made the group hostile since the first one, e.g. being caught
+  at the body.
+- Fixed: when a victim bled out, comrades near you at that moment "heard" the old shot. The place of the shot counts now, and
+  a shot forgiven as an accident is no longer heard.
+
+## 0.2.2 (2026-12-25)
+
+- Fixed: a squad that came to a place where another one had been killed in sight inherited its record: unseen kills counted
+  as seen, and accidents were not forgiven.
+- Fixed: when a victim bled out unseen after the group had forgiven the accident, the group turned hostile again.
+- Fixed: a new NPC with the id of a dead victim could keep a group hostile.
+
+## 0.2.1 (2026-12-24)
+
+- Fixed: an unseen kill of a surrendered, wounded NPC cost 25 reputation.
+- Fixed: losses were not given back when the victim's squad had moved to another area between the hit and the kill.
+- Fixed: at the lowest reputation an unseen kill raised it.
+
 ## 0.2.0 (2026-12-24)
 
 - New: a kill that no comrade of the victim saw or heard costs no goodwill, faction goodwill or reputation. MCM: on/off,

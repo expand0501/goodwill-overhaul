@@ -18,7 +18,8 @@ Verdict: the idea holds, the plan as first described does not. Fix 1-5 in the de
    Trigger: shoot a neutral, kill one of his group, fight the rest. It contradicts "an ordinary shootout costs none".
    Fix: keep the entry as a marker, but return nil (no pass) once the group died or `max_hits` is exceeded.
    Check: offline test counting passes for hits after a kill; expected 0.
-2. **Callback order is undefined (verified).** `axr_main.make_callback` walks a table with `pairs`. The plan cannot rely
+2. **Callback order is undefined (wrong, corrected 2026-12-24: the modded exes use registration order; the fix still
+   holds).** `axr_main.make_callback` walks a table with `pairs`. The plan cannot rely
    on running before or after GAMMA's kill penalty. Replacing the global `relation_kill_check` later does nothing,
    because the function value is already registered. Fix: on `actor_on_first_update`, unregister the original once
    and register a wrapper that measures the faction goodwill and reputation around the original call.

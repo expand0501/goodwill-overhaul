@@ -24,6 +24,16 @@ Unseen kills (no disguise; the log names witnesses and the time of each pass in 
 15. Normal shootout with enemies. Expected: "looked for witnesses" only at kills; note the times.
 16. A companion's kill of a neutral. Expected: the usual GAMMA loss.
 17. Anomaly's silent kills on: a silent kill still costs nothing, no errors.
+18. Without Anomaly's silent kills: one unsilenced headshot, comrade out of sight within 50 m. Expected: "is a witness".
+19. Kill a surrendered, wounded NPC unseen. Expected: reputation unchanged.
+20. Kill a neutral squad with a witness; when another squad of that faction has taken its place on the same visit, kill one of
+    them unseen. Expected: "killed unseen", nothing lost.
+21. Wound a neutral unseen, holster ("accident forgiven"), let him bleed out. Expected: his group stays neutral. Also with an
+    unsilenced weapon and a comrade out of sight within 50 m.
+22. Kill a neutral unseen, get caught at the body (the group turns hostile), hide, kill another one of the group unseen.
+    Expected: the rest stays hostile.
+23. Unsilenced hit far from everyone, don't holster, walk within 50 m of a comrade out of sight, let the victim bleed out.
+    Expected: "killed unseen".
 
 General
 9. Load a save made without the mod; new game; MCM page in English and Russian, change + Apply, Default.

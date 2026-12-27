@@ -1,4 +1,4 @@
-Second Chance 0.2.0 НР Expand
+Second Chance 0.2.3 НР Expand
 дКЪ S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
 врн декюер лнд

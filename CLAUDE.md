@@ -11,7 +11,8 @@ when they leave the map; a kill nobody noticed costs nothing. Working title. Bui
 - **Disguise rule:** personal goodwill lost through own hits and kills in disguise, minus what the accident rule gave
   back, returns on arrival on another map. Until then everyone stays hostile.
 - **Unseen kill rule** (0.2.0): witness = living, non-companion NPC of the victim's faction or AI group that sees the player
-  or the victim, or is within `hear_dist` of the player at a hit without silencer (melee is silent, grenades are loud).
+  or the victim, or is within `hear_dist` of where the player stood at a hit without silencer (melee is silent, grenades are loud; an
+  accident that was forgiven is no longer heard, Expand 2026-12-25).
   Checked at the first hit on a non-hostile NPC and at every kill by the player, hostile victims included. No witness:
   faction goodwill, reputation and the group's personal goodwill are not lost. A witness: all losses stay for good, no
   time to silence him (Expand dropped that idea). A wounded living victim keeps his group's grudge until he dies.
@@ -43,7 +44,7 @@ when they leave the map; a kill nobody noticed costs nothing. Working title. Bui
 
 - Modded exes (`actor_on_changed_slot`). Wraps `gameplay_disguise.expose_actor`; reads `is_actor_disguised`.
 - Unregisters GAMMA's `grok_killing_friends_reduces_goodwill.relation_kill_check` from `npc_on_death_callback` and calls it
-  itself, because callback order is undefined. Another mod that re-registers a wrapped copy would charge twice.
+  itself: it is registered before our callback and would already have charged. Another mod that re-registers a wrapped copy would charge twice.
 - Smart Standdown and Goodwill Reset (ModDB) zero personal goodwill, quest hostility included: don't use together.
 
 ## Related installed mods
@@ -57,9 +58,15 @@ when they leave the map; a kill nobody noticed costs nothing. Working title. Bui
 
 ## Open items
 
-- 0.2.0 is not tested in game (`tests.md`). Unknown: how fast NPCs stop fighting after forgiving.
+- 0.2.3 is not tested in game, nor are the versions before it (`tests.md`). Unknown: how fast NPCs stop fighting after forgiving.
 - Known gap: hostility a script sets above the engine's limit (-3000), e.g. `set_relation(enemy)` = -1000, on an NPC that
   also holds a recorded grudge can be softened when that grudge is forgiven.
+- Known gap: a comrade who comes within `hear_dist` of the place of a loud shot before the victim bleeds out counts as
+  having heard it.
+- Known gap: hostility a script sets while a wounded victim still lives is lifted when he dies unseen.
 - Known gap: quest hostility set while a victim bleeds out is lifted to the engine's limit by the kill penalty and then
   looks like an ordinary grudge.
+- Known gap (Expand, 2026-12-24: left as it is): after an unseen kill, a group that waits for a wounded member stays hostile
+  when that member dies to an anomaly, a vehicle or Anomaly's silent kills. `xr_motivator` sends no death callback then.
+- Known gap: at the lowest reputation (-4000) an unseen kill gives no reputation back, because the real loss is unknown.
 - GitHub repository not created (ask public / private).

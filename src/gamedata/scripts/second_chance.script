@@ -1,5 +1,5 @@
 --[[
-	Second Chance 0.2.0 by Expand
+	Second Chance 0.2.3 by Expand
 	NPCs forgive an accidental hit when the player puts the weapon away in time, and grudges earned in disguise when the
 	player leaves the map. A kill that nobody saw or heard costs no goodwill or reputation.
 
@@ -22,7 +22,7 @@ local MCM_ID       = "second_chance"
 local DATA_VERSION = 1
 local CHECK_TIME   = 1  -- seconds from the first hit to the second reading
 local SAME_SHOT    = 50 -- ms; hits closer together than this are one shot (buckshot)
-local MELEE        = -1 -- in "weapons": the hit was a stab or a blow, not a shot
+local REP_FLOOR    = -4000 -- lowest reputation game_statistics.script allows
 
 DEFAULTS = { -- also the MCM defaults
 	accidents    = true,
@@ -45,14 +45,16 @@ for k, v in pairs(DEFAULTS) do cfg[k] = v end
 -- Saved. nil = nothing happened on this map visit.
 --   level, exposed
 --   npc       = { [id] = { lost, was, sec } }  lost in disguise
---   accidents = { [group key] = { start, hits, last, dead, npc = { [id] = { lost, was, sec, masked } } } }
+--   accidents = { [group key] = { start, hits, last, dead, npc = { [id] = { lost, was, sec, masked } }, members } }
+--               members = { [id] = { sec } }: the group when the accident started
 --               masked = the part of lost that is in npc too
 --   forgave   = { [id] = true }                forgave an accident on this visit
 --   masked_hit = { [id] = true }               the player's last hit on this NPC was made in disguise
---   cases     = { [group key] = { time, seen, owed, npc = { [id] = { was, sec } }, hit = { [id] = wound } } }
+--   cases     = { [group key] = { time, seen, owed, calm, npc = { [id] = { was, sec } }, hit = { [id] = wound } } }
 --               attacks on groups that were not hostile. npc: goodwill before the attack; hit: members the player hit;
---               owed: a kill was unseen, but a wounded member still lives
---   wound     = { was, free, rep, lost, seen, calm }  was: goodwill before a hit whose penalties (free, rep) are not
+--               owed: a kill was unseen, but a wounded member still lives; calm: everything was given back, no attack since.
+--               A case whose group has moved away has a negative member id as its key once another group took the old one
+--   wound     = { sec, was, free, rep, lost, seen, calm }  was: goodwill before a hit whose penalties (free, rep) are not
 --               confirmed yet; lost: reputation the engine took; seen: had a witness; calm: forgiven as an accident
 local ledger
 local before       -- open check: [id] = { was, group key }; nil = no check open
@@ -61,7 +63,7 @@ local masked       -- open check: were its hits made in disguise (with that rule
 local kill_penalty -- [relation] = goodwill the group loses for a kill (game_relations.ltx, [action_points])
 local free_attack  -- [relation] = { goodwill, reputation } lost for a hit on an NPC that is not fighting
 local floor        -- lowest personal goodwill the engine's own penalties can reach
-local weapons = {} -- [id] = weapon id of the player's last hit on this NPC, or MELEE
+local shots = {}   -- [id] = where the player stood at the last hit on this NPC, if that hit was loud
 local gamma_kill_check -- GAMMA's penalty for kills, called by this script instead of the callback list
 
 local function log(fmt, ...)
@@ -104,6 +106,27 @@ local function online_npc(id)
 	local st = db.storage[id]
 	local npc = st and st.object
 	return npc and npc:alive() and npc or nil
+end
+
+-- Group keys belong to places: a squad that comes later gets the key of the one that was there before. Looks for a living
+-- member of the recorded group. Returns true if one still has this key, otherwise the id of one that lives elsewhere, or nil.
+local function living_member(members, key, sim)
+	local elsewhere
+	for id, e in pairs(members) do
+		local se = sim:object(id)
+		if se and IsStalker(se) and se:section_name() == e.sec and se:alive() then
+			local st = db.storage[id]
+			local npc = st and st.object
+			if not npc then
+				if (se.team * 65536 + se.squad) * 65536 + se.group == key then return true end
+				elsewhere = id
+			elseif npc:alive() then
+				if group_key(npc) == key then return true end
+				elsewhere = id
+			end
+		end
+	end
+	return elsewhere
 end
 
 local function get_ledger()
@@ -201,8 +224,17 @@ local function accident_of(npc, key, actor)
 	if not cfg.accidents then return nil end
 	local now = time_global()
 	local acc = ledger and ledger.accidents[key]
-	-- one with a kill stays: that group forgives no accident on this visit
-	if acc and acc.dead then return nil end
+	-- one with a kill stays while anyone of that group is there: it forgives no accident on this visit
+	if acc and acc.dead then
+		local members, sim = acc.members, alife()
+		local own = members and members[npc:id()]
+		if not (members and sim) or own and own.sec == npc:section() or living_member(members, key, sim) == true then
+			return nil
+		end
+		close_check()
+		ledger.accidents[key] = nil
+		acc = nil
+	end
 	if acc and expired(acc, now) then
 		close_check()
 		ledger.accidents[key] = nil
@@ -225,9 +257,10 @@ end
 
 -- Unseen kills --------------------------------------------------------------------------------------------------------
 
--- An unknown source (grenade, mine) is loud. No entry (the hit was before a load) counts as quiet.
-local function is_loud(weapon_id)
-	if not weapon_id or weapon_id == MELEE then return false end
+-- An unknown source (grenade, mine) is loud. Call at the hit: the weapon can be gone when the victim dies.
+local function is_loud(shit)
+	local weapon_id = shit.weapon_id
+	if not weapon_id or shit.type == hit.wound or shit.type == hit.strike then return false end
 	local weapon = weapon_id ~= AC_ID and level.object_by_id(weapon_id)
 	if not (weapon and IsWeapon(weapon)) then return true end
 	return not (IsMelee(weapon) or weapon:weapon_is_silencer())
@@ -235,18 +268,18 @@ end
 
 -- The first living NPC of the victim's faction or AI group that sees the player or the victim, or is close enough to hear
 -- the shot. see() only reads what the NPC's own vision has already found.
--- shortcut: hearing is a distance around the player's present position, walls don't matter
+-- shortcut: hearing is a distance from where the player stood at the last hit to where the NPC is now, walls don't matter;
+-- a hit made before a load counts as quiet
 local function find_witness(victim, key, actor)
 	local t = start_timer()
 	local victim_id, comm = victim:id(), character_community(victim)
-	local loud = cfg.hearing and is_loud(weapons[victim_id])
-	local pos, dist_sqr = actor:position(), cfg.hear_dist * cfg.hear_dist
+	local shot_pos, dist_sqr = cfg.hearing and shots[victim_id], cfg.hear_dist * cfg.hear_dist
 	local ids, found = db.OnlineStalkers, nil
 	for i = 1, #ids do
 		local id = ids[i]
 		local npc = id ~= victim_id and online_npc(id)
 		if npc and (character_community(npc) == comm or group_key(npc) == key) and not npc:has_info("npcx_is_companion")
-			and (npc:see(actor) or npc:see(victim) or loud and npc:position():distance_to_sqr(pos) <= dist_sqr) then
+			and (npc:see(actor) or npc:see(victim) or shot_pos and npc:position():distance_to_sqr(shot_pos) <= dist_sqr) then
 			found = npc
 			break
 		end
@@ -256,12 +289,48 @@ local function find_witness(victim, key, actor)
 	return found
 end
 
+-- The case this NPC belongs to. A squad gets a new group key when it moves to another smart terrain, so a case that is not
+-- under the present key is looked up by its members. A case left by a group that is gone does not count for a new one.
+local function case_of(npc, key)
+	if not ledger then return nil end
+	local cases, id, sec = ledger.cases, npc:id(), npc:section()
+	local case = cases[key]
+	if case and (case.npc[id] or case.hit[id]) then return case end
+	for _, other in pairs(cases) do
+		local e = other.npc[id] or other.hit[id]
+		if e and e.sec == sec then return other end
+	end
+	local sim = case and alife()
+	if not sim then return case end
+	local in_npc = living_member(case.npc, key, sim)
+	local in_hit = in_npc ~= true and living_member(case.hit, key, sim)
+	if in_npc == true or in_hit == true then return case end
+	cases[key] = nil
+	local elsewhere = in_npc or in_hit
+	if elsewhere then cases[-elsewhere] = case end
+	return nil
+end
+
 -- Quest hostility: a script forced a value below the engine's limit. The next penalty would lift it to the limit and hide
 -- that, so the group's few members are read before the hit.
 local function drop_forced(case, actor)
 	for id in pairs(case.npc) do
 		local npc = online_npc(id)
 		if npc and npc:goodwill(actor) < floor then case.npc[id] = nil end
+	end
+end
+
+-- The group is calm: what its members think of the player now is what a later unseen kill gives back. Hostile ones are
+-- left out: their goodwill was lost before that kill.
+local function note_calm(case, actor)
+	for id in pairs(case.npc) do
+		local npc = online_npc(id)
+		local now = npc and npc:goodwill(actor)
+		if now and now >= floor and npc:relation(actor) ~= game_object.enemy then
+			case.npc[id].was = now
+		else
+			case.npc[id] = nil
+		end
 	end
 end
 
@@ -277,12 +346,16 @@ end
 -- Runs before the engine takes the goodwill for this hit; an attack on a group that is not hostile starts a case.
 local function note_attack(npc, key, shit, actor, in_disguise)
 	local id = npc:id()
-	weapons[id] = (shit.type == hit.wound or shit.type == hit.strike) and MELEE or shit.weapon_id
-	local case = ledger and ledger.cases[key]
+	shots[id] = is_loud(shit) and actor:position() or nil
+	local case = case_of(npc, key)
+	if case and case.calm then
+		note_calm(case, actor)
+		case.calm = nil
+	end
 	local relation = npc:relation(actor)
 	if relation == game_object.enemy then
 		if case then
-			case.hit[id] = case.hit[id] or {}
+			case.hit[id] = case.hit[id] or { sec = npc:section() }
 			case.hit[id].calm = nil
 			if not case.seen then drop_forced(case, actor) end
 		end
@@ -292,7 +365,10 @@ local function note_attack(npc, key, shit, actor, in_disguise)
 	if not (case and case.time and now - case.time < CHECK_TIME * 1000) then
 		if not before then open_check(actor, in_disguise) end
 		-- a friend can stay friendly after a hit: the values from before the first one count
-		case = case or { npc = {}, hit = {}, seen = false }
+		if not case then
+			case = { npc = {}, hit = {}, seen = false }
+			get_ledger().cases[key] = case
+		end
 		case.time = now
 		if find_witness(npc, key, actor) then case.seen = true end
 		for member_id, b in pairs(before) do
@@ -302,9 +378,8 @@ local function note_attack(npc, key, shit, actor, in_disguise)
 				case.npc[member_id] = { was = b.was, sec = member:section() }
 			end
 		end
-		get_ledger().cases[key] = case
 	end
-	local wound = case.hit[id] or {}
+	local wound = case.hit[id] or { sec = npc:section() }
 	case.hit[id] = wound
 	wound.calm = nil
 	wound.seen = wound.seen or case.seen
@@ -313,13 +388,15 @@ local function note_attack(npc, key, shit, actor, in_disguise)
 	if free then wound.was, wound.free, wound.rep = npc:goodwill(actor), free[1], free[2] end
 end
 
--- Runs before the engine takes the goodwill for this hit.
-local function npc_on_before_hit(npc, shit)
+-- Runs before the engine takes the goodwill for this hit. The engine sends no hits on the dead, but GAMMA's grok_bo.script
+-- takes the health itself and could run before this: an NPC that is not alive here was killed by this very hit.
+local function npc_on_before_hit(npc, shit, _, flags)
 	if not (cfg.accidents or cfg.disguise or cfg.unseen) then return end
+	if flags and flags.ret_value == false then return end -- another script cancelled the hit
 	local who = shit and shit.draftsman
 	if not (who and who:id() == AC_ID) then return end
 	local actor = db.actor
-	if not (actor and floor and npc and IsStalker(npc) and npc:alive()) then return end
+	if not (actor and floor and npc and IsStalker(npc)) then return end
 	local key = group_key(npc)
 	local in_disguise = cfg.disguise and is_disguised()
 	local acc = accident_of(npc, key, actor)
@@ -332,6 +409,13 @@ local function npc_on_before_hit(npc, shit)
 		if before and masked ~= in_disguise then close_check() end
 		if not before then open_check(actor, in_disguise) end
 		hit_groups[key] = true
+		if acc and not acc.members then
+			acc.members = {}
+			for id, b in pairs(before) do
+				local member = b.key == key and online_npc(id)
+				if member then acc.members[id] = { sec = member:section() } end
+			end
+		end
 	elseif before and hit_groups[key] then
 		close_check() -- what is lost from here on is not forgiven
 	end
@@ -403,57 +487,72 @@ local function settle_masked(id, amount)
 	if d.lost <= 0 then ledger.npc[id] = nil end
 end
 
--- The group forgave an accident: a later attack starts from the values it has then. What the first hits cost in
--- reputation is remembered, unless they were seen.
+-- The group forgives an accident: a later attack starts from the values it has then. What the first hits cost in
+-- reputation is remembered, unless they were seen. The shots are no longer heard. Call before the goodwill is given
+-- back, note_calm after it.
 local function calm_case(case, actor)
 	for id, wound in pairs(case.hit) do
 		local npc = online_npc(id)
 		if npc then settle_wound(wound, npc, actor) end
 		if wound.seen then wound.lost = nil end
 		wound.was, wound.seen, wound.calm = nil, nil, true
+		shots[id] = nil
 	end
-	case.npc, case.seen, case.owed, case.time = {}, false, nil, nil
+	case.seen, case.owed, case.time, case.calm = false, nil, nil, true
 end
 
 local function forgive_accident(acc, key, actor)
 	-- a hit in the middle of a fight can cost next to nothing: that does not use up the group's one chance
 	local was_hostile = false
+	local calmed = {}
+	if ledger.cases[key] then calmed[ledger.cases[key]] = true end
 	for id in pairs(acc.npc) do
 		local npc = online_npc(id)
 		if npc and npc:relation(actor) == game_object.enemy then was_hostile = true end
+		local case = npc and case_of(npc, key) -- under another key when the squad has moved
+		if case then calmed[case] = true end
 	end
-	if ledger.cases[key] then calm_case(ledger.cases[key], actor) end
+	for case in pairs(calmed) do calm_case(case, actor) end
 	forgive_all(acc.npc)
+	for case in pairs(calmed) do note_calm(case, actor) end
 	for id, e in pairs(acc.npc) do
 		if was_hostile then ledger.forgave[id] = true end
 		settle_masked(id, e.masked)
 	end
 end
 
--- Reputation that game_statistics.script takes for this kill, in the same callback as ours.
-local function statistic_loss(victim, actor)
-	local own, other = character_community(actor), character_community(victim)
-	local name = "killed_stalkers_n"
-	if game_relations.is_factions_friends(own, other) then
-		name = "killed_stalkers_f"
-	elseif game_relations.is_factions_enemies(own, other) then
-		return 0
-	end
+local function statistic_cost(name)
 	local stat = game_statistics.actor_statistics[name]
 	return math_max(0, -(stat and stat.rept or 0))
+end
+
+-- Reputation the game's scripts have taken for this kill: game_statistics.script by faction, xr_motivator.script for a
+-- wounded NPC that had surrendered.
+local function statistic_loss(victim, actor)
+	local own, other = character_community(actor), character_community(victim)
+	local lost = 0
+	if game_relations.is_factions_friends(own, other) then
+		lost = statistic_cost("killed_stalkers_f")
+	elseif not game_relations.is_factions_enemies(own, other) then
+		lost = statistic_cost("killed_stalkers_n")
+	end
+	if load_var(victim, "victim_surrender", false) == true and tostring(load_var(victim, "wounded_state")) ~= "nil" then
+		lost = lost + statistic_cost("killed_prisoners")
+	end
+	return lost
 end
 
 -- A wounded member that is still alive knows who shot it, so the group's grudge waits for its death.
 local function has_living_victim(case, dead_id, sim)
 	for id, wound in pairs(case.hit) do
 		local se = id ~= dead_id and not wound.calm and sim:object(id)
-		local e = case.npc[id]
-		if se and IsStalker(se) and se:alive() and (not e or se:section_name() == e.sec) then return true end
+		if se and IsStalker(se) and se:alive() and se:section_name() == wound.sec then return true end
 	end
 	return false
 end
 
--- Gives the group's personal goodwill back after an unseen kill, now or when the last wounded member dies.
+-- Gives the group's personal goodwill back after an unseen kill, now or when the last wounded member dies. A later attack
+-- starts from the values it has then: the group may have become hostile for another reason.
 local function forgive_group(case, dead_id)
 	local sim = alife()
 	if case.seen or not sim then return end
@@ -464,6 +563,7 @@ local function forgive_group(case, dead_id)
 		if id ~= dead_id then npcs[id] = { lost = math.huge, was = e.was, sec = e.sec } end
 	end
 	for id, amount in pairs(forgive_all(npcs)) do settle_masked(id, amount) end
+	case.calm = true
 end
 
 -- Was this kill unseen? If so, gives back what the engine took; GAMMA's own penalty is then skipped by the caller.
@@ -471,7 +571,7 @@ local function forgive_unseen_kill(victim, key, actor)
 	if not cfg.unseen or character_community(victim) == "arena_enemy" or has_alife_info("bar_arena_fight")
 		or victim:has_info("npcx_is_companion") then return false end
 	local id = victim:id()
-	local case = ledger and ledger.cases[key]
+	local case = case_of(victim, key)
 	local wound = case and case.hit[id]
 	-- seen at the first hit, or now
 	if wound and wound.seen or find_witness(victim, key, actor) then
@@ -483,6 +583,8 @@ local function forgive_unseen_kill(victim, key, actor)
 		settle_wound(wound, victim, actor)
 		reputation = reputation + (wound.lost or 0)
 	end
+	-- shortcut: at the lowest reputation the real loss is unknown, so nothing is given back
+	if actor:character_reputation() <= REP_FLOOR then reputation = 0 end
 	if reputation > 0 then game_statistics.increment_reputation(reputation) end
 	log("%s: killed unseen, reputation given back %s", victim:name(), reputation)
 	if case then forgive_group(case, id) end
@@ -507,12 +609,16 @@ local function npc_on_death_callback(victim, who)
 	local unseen = false
 	if actor and floor and who and who:id() == AC_ID and IsStalker(victim) then
 		local key = group_key(victim)
-		local acc = ledger and ledger.accidents[key]
-		if acc then acc.dead = true end
+		if ledger then
+			-- also by member: the group key can have changed since the hit
+			for acc_key, acc in pairs(ledger.accidents) do
+				if acc_key == key or acc.npc[id] then acc.dead = true end
+			end
+		end
 		note_disguised_kill(victim, key, actor)
 		unseen = forgive_unseen_kill(victim, key, actor)
 	end
-	weapons[id] = nil
+	shots[id] = nil
 	if ledger then
 		ledger.npc[id] = nil
 		ledger.masked_hit[id] = nil
@@ -578,7 +684,8 @@ local function patch_disguise()
 	end
 end
 
--- The order of callbacks is not defined, so GAMMA's penalty for kills leaves the list and is called from ours.
+-- GAMMA's penalty for kills is registered before our callback and would already have charged, so it leaves the list and is
+-- called from ours.
 local function take_over_kill_check()
 	local gamma = grok_killing_friends_reduces_goodwill
 	local check = gamma and gamma.relation_kill_check
@@ -615,7 +722,7 @@ end
 
 local function load_state(m_data)
 	drop_check()
-	weapons = {}
+	shots = {}
 	local d = m_data.second_chance
 	ledger = d and d.v == DATA_VERSION and d.npc and d.accidents and d.forgave and d.masked_hit and d or nil
 	if ledger then
