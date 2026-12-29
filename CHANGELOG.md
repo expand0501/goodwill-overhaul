@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (2026-12-29)
+
+- Changed: disguise grudges end 24 game hours after your last attack in disguise, once you are on another map (before:
+  as soon as you left). New MCM slider, 0 to 72 hours.
+- New: optional messages for a forgiven accident and ended disguise grudges (MCM, off by default).
+- Changed: the "shots are heard" switch is gone; hearing distance 0 does the same.
+
 ## 0.2.3 (2026-12-25)
 
 - Fixed: a second unseen kill in a group also forgave what had made the group hostile since the first one, e.g. being caught

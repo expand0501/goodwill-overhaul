@@ -43,7 +43,13 @@ local function world(o)
 	local gd = { is_actor_disguised = function() return w.disguised end, expose_actor = function() w.disguised = nil end }
 	w.gd = gd
 	w.cfg = o.cfg or {}
+	if w.cfg.disguise_hours == nil then w.cfg.disguise_hours = 0 end
+	w.hours, w.tips = 0, {}
+	local function ctime(s) return { s = s, diffSec = function(a, b) return a.s - b.s end } end
 	w.env = T.load_script("second_chance", {
+		game = { get_game_time = function() return ctime(w.hours * 3600) end },
+		utils_data = { CTime_to_table = function(t) return { s = t.s } end, CTime_from_table = function(t) return ctime(t.s) end },
+		news_manager = { send_tip = function(_, id) w.tips[#w.tips + 1] = id end },
 		db = w.db, AC_ID = 0, game_object = relation, gameplay_disguise = gd, printf = function() end,
 		time_global = function() return w.time end, Check_UI = function() return w.ui end,
 		IsStalker = function() return true end, level = { name = function() return w.level end, object_by_id = function(id) return w.objects[id] end },
@@ -356,7 +362,7 @@ T.test("hearing: loud and near only, grenades are loud, melee is not, switch", f
 		local w = stealth(cfg) w.npc[3].x = x w.hit(1, weapon, true) w.kill(1) return w.tax
 	end
 	T.eq(run(8, 50), 1, "loud near") T.eq(run(8, 51), 0, "loud far") T.eq(run(7, 5), 0, "silenced")
-	T.eq(run(99, 10), 1, "grenade") T.eq(run(8, 10, { hearing = false }), 0, "off") T.eq(run(8, 90, { hear_dist = 100 }), 1, "distance")
+	T.eq(run(99, 10), 1, "grenade") T.eq(run(8, 10, { hear_dist = 0 }), 0, "off") T.eq(run(8, 90, { hear_dist = 100 }), 1, "distance")
 	local w = stealth() w.npc[3].x = 5
 	w.cb.npc_on_before_hit(w.npc[1], { draftsman = w.db.actor, type = 1, weapon_id = 8 }) w.kill(1)
 	T.eq(w.tax, 0, "stab")
@@ -545,6 +551,40 @@ T.test("hearing: counts from the shot, not from the death", function()
 	T.eq(w.tax, 0, "forgiven") T.eq(w.rep, -350, "the hit was heard, the death was not") T.eq(w.npc[2].good, 300)
 	w = hurt(8, 40) w.holster() w.hit(1, 8) w.kill(1)
 	T.eq(w.tax, 1, "forgiven, then shot again")
+end)
+
+T.test("disguise waits for the hours, wherever the player is", function()
+	local w = world({ cfg = { disguise_hours = 24 } })
+	w.add(1, 1) w.hit(1) w.tick()
+	w.hours = 30 w.cb.actor_on_update()
+	T.eq(w.npc[1].good, -2000, "still on that map")
+	w.hours = 0 w.travel("l02")
+	T.eq(w.npc[1].good, -2000, "too early")
+	w.hours = 23 w.wait(6000) w.cb.actor_on_update()
+	T.eq(w.npc[1].good, -2000, "one hour short")
+	w.hours = 24 w.reload() w.cb.actor_on_update()
+	T.eq(w.npc[1].good, 0) T.eq(#w.tips, 0, "messages off")
+end)
+
+T.test("disguise: a second visit restarts the count and adds up; the dead are dropped", function()
+	local w = world({ cfg = { disguise_hours = 24 } })
+	w.add(1, 1, 300) w.add(2, 1) w.hit(1) w.tick() w.travel("l02")
+	w.hours = 10 w.travel("l01") w.hit(1) w.tick()
+	w.hours = 30 w.travel("l02")
+	T.eq(w.npc[1].good, -1800, "20 h after the second attack")
+	w.disguised = false w.kill(2) w.npc[2].live = true
+	local before = w.npc[2].good
+	w.hours = 34 w.wait(6000) w.cb.actor_on_update()
+	T.eq(w.npc[1].good, 200, "the kill without disguise stays") T.eq(w.npc[2].good, before, "dead one forgotten")
+end)
+
+T.test("messages: accident and disguise, only with the switch on", function()
+	for _, on in ipairs({ true, false }) do
+		local w = world({ cfg = { messages = on } })
+		w.disguised = false w.add(1, 1) w.hit(1) w.holster()
+		w.disguised = true w.add(2, 2) w.hit(2) w.tick() w.travel("l02")
+		T.eq(table.concat(w.tips, ","), on and "st_second_chance_accident,st_second_chance_disguise" or "")
+	end
 end)
 
 return T.run()

@@ -1,7 +1,7 @@
 # Second Chance
 
 Goal: NPCs forgive an accidental hit when the player puts the weapon away in time, and what the player did in disguise
-when they leave the map; a kill nobody noticed costs nothing. Working title. Built from `mods\disguise-grudges` (never committed or released), which it replaces.
+some game hours later, once the player is on another map; a kill nobody noticed costs nothing. Working title. Built from `mods\disguise-grudges` (never committed or released), which it replaces.
 
 ## Decisions (Expand's yes: 2026-12-24)
 
@@ -9,7 +9,9 @@ when they leave the map; a kill nobody noticed costs nothing. Working title. Bui
   when the hands become empty, if nobody of the group died by the player, hits <= limit and the time since the first hit
   is within the limit. Once per group and map visit (**fixed**); a hit that made nobody hostile doesn't use it up.
 - **Disguise rule:** personal goodwill lost through own hits and kills in disguise, minus what the accident rule gave
-  back, returns on arrival on another map. Until then everyone stays hostile.
+  back, returns `disguise_hours` game hours after the last such loss on that map (sleep counts), once the player is on
+  another map. Arriving early keeps it pending; no further travel is needed (Expand 2026-12-29). Until then everyone
+  stays hostile.
 - **Unseen kill rule** (0.2.0): witness = living, non-companion NPC of the victim's faction or AI group that sees the player
   or the victim, or is within `hear_dist` of where the player stood at a hit without silencer (melee is silent, grenades are loud; an
   accident that was forgiven is no longer heard, Expand 2026-12-25).
@@ -21,9 +23,10 @@ when they leave the map; a kill nobody noticed costs nothing. Working title. Bui
 - Untouched (**fixed**): hostility set by scripts; the accident and disguise rules also leave faction goodwill and
   reputation alone; never above the goodwill before the hit.
 - **MCM** `accidents` (on; off: holstering does nothing), `max_hits` (3), `holster_time` (30 s), `disguise` (on; off:
-  leaving does nothing), `expose_keeps` (on: cover blown = the disguise rule forgives nothing of that visit; off: what
-  was done before is still forgiven), `unseen` (on; off: kills cost what they cost in GAMMA), `hearing` (on; off: only
-  sight counts), `hear_dist` (50 m), `debug` (off; also logs the time of each pass). Exposure never affects accidents. No master switch or balance
+  nothing is given back),
+  `disguise_hours` (24; 0-72, 0 = on leaving), `messages` (off: short tip for a forgiven accident and ended disguise
+  grudges), `expose_keeps` (on: cover blown = the disguise rule forgives nothing of that visit; off: what
+  was done before is still forgiven), `unseen` (on; off: kills cost what they cost in GAMMA), `hear_dist` (50 m; 0: only sight counts), `debug` (off; also logs the time of each pass). Exposure never affects accidents. No master switch or balance
   preset: three rules with few values, as approved.
 - **Fixed** (script): `CHECK_TIME` 1 s between the two readings, `SAME_SHOT` 50 ms (buckshot counts as one hit).
 - A bleeding victim's death counts by the disguise worn for the last hit, not at death.
@@ -58,7 +61,7 @@ when they leave the map; a kill nobody noticed costs nothing. Working title. Bui
 
 ## Open items
 
-- 0.2.3 is not tested in game, nor are the versions before it (`tests.md`). Unknown: how fast NPCs stop fighting after forgiving.
+- 0.3.0: accident and disguise rules run in game once (`docs/history.md`); unseen kills and most of `tests.md` not tested.
 - Known gap: hostility a script sets above the engine's limit (-3000), e.g. `set_relation(enemy)` = -1000, on an NPC that
   also holds a recorded grudge can be softened when that grudge is forgiven.
 - Known gap: a comrade who comes within `hear_dist` of the place of a loud shot before the victim bleeds out counts as

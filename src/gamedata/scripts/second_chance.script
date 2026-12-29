@@ -1,7 +1,7 @@
 --[[
-	Second Chance 0.2.3 by Expand
-	NPCs forgive an accidental hit when the player puts the weapon away in time, and grudges earned in disguise when the
-	player leaves the map. A kill that nobody saw or heard costs no goodwill or reputation.
+	Second Chance 0.3.0 by Expand
+	NPCs forgive an accidental hit when the player puts the weapon away in time, and grudges earned in disguise some game
+	hours later, once the player is on another map. A kill that nobody saw or heard costs no goodwill or reputation.
 
 	How it works (engine facts: docs\notes.md)
 	- The engine takes personal goodwill from the victim's whole AI group (same team, squad and group). It does so right
@@ -11,7 +11,8 @@
 	- A disguised kill without an open check (bleeding out) uses the engine's own kill penalties.
 	- Accident: starts with a hit on an NPC that is not hostile, one per AI group. It keeps its own losses and is settled
 	  when the player's hands become empty.
-	- Disguise: losses go into the ledger, which is settled on the first update on another map.
+	- Disguise: losses go into the ledger. On the first update on another map they move to the pending list of the map
+	  they were earned on, which is given back once enough game time has passed and the player is not there.
 	- Unseen kills: the first hit on an NPC that is not hostile notes the group's goodwill and looks for witnesses; every
 	  kill looks for witnesses. None: GAMMA's kill penalty is skipped and the rest is given back. Otherwise all losses stay.
 	- Accidents and disguise leave faction goodwill and reputation alone. Goodwill changed by scripts is left alone.
@@ -23,6 +24,7 @@ local DATA_VERSION = 1
 local CHECK_TIME   = 1  -- seconds from the first hit to the second reading
 local SAME_SHOT    = 50 -- ms; hits closer together than this are one shot (buckshot)
 local REP_FLOOR    = -4000 -- lowest reputation game_statistics.script allows
+local PENDING_CHECK = 5000 -- ms between looks at the pending list
 
 DEFAULTS = { -- also the MCM defaults
 	accidents    = true,
@@ -30,9 +32,10 @@ DEFAULTS = { -- also the MCM defaults
 	holster_time = 30,
 	disguise     = true,
 	expose_keeps = true,
+	disguise_hours = 24,
 	unseen       = true,
-	hearing      = true,
 	hear_dist    = 50,
+	messages     = false,
 	debug        = false,
 }
 
@@ -43,7 +46,7 @@ local cfg = {}
 for k, v in pairs(DEFAULTS) do cfg[k] = v end
 
 -- Saved. nil = nothing happened on this map visit.
---   level, exposed
+--   level, exposed, last (game time of the last loss in disguise, as a utils_data table)
 --   npc       = { [id] = { lost, was, sec } }  lost in disguise
 --   accidents = { [group key] = { start, hits, last, dead, npc = { [id] = { lost, was, sec, masked } }, members } }
 --               members = { [id] = { sec } }: the group when the accident started
@@ -57,6 +60,8 @@ for k, v in pairs(DEFAULTS) do cfg[k] = v end
 --   wound     = { sec, was, free, rep, lost, seen, calm }  was: goodwill before a hit whose penalties (free, rep) are not
 --               confirmed yet; lost: reputation the engine took; seen: had a witness; calm: forgiven as an accident
 local ledger
+local pending = {} -- saved: [level] = { last, npc = { [id] = { lost, was, sec } } }, disguise losses of maps left
+local next_pending = 0
 local before       -- open check: [id] = { was, group key }; nil = no check open
 local hit_groups   -- open check: [group key] = true for the AI groups that were hit
 local masked       -- open check: were its hits made in disguise (with that rule on)
@@ -137,6 +142,14 @@ local function get_ledger()
 	return ledger
 end
 
+local function tip(id)
+	if cfg.messages then news_manager.send_tip(db.actor, id, nil, nil, 6000) end
+end
+
+local function now_table()
+	return utils_data.CTime_to_table(game.get_game_time())
+end
+
 local function record(npcs, npc, lost, was)
 	local id, sec = npc:id(), npc:section()
 	local e = npcs[id]
@@ -186,7 +199,10 @@ local function close_check()
 				local e = record(acc.npc, npc, lost, b.was)
 				if in_disguise then e.masked = e.masked + lost end
 			end
-			if in_disguise then record(led.npc, npc, lost, b.was) end
+			if in_disguise then
+				record(led.npc, npc, lost, b.was)
+				led.last = now_table()
+			end
 			log("%s lost %s (accident: %s, disguised: %s)", npc:name(), lost, acc and "yes" or "no",
 				in_disguise and "yes" or "no")
 		end
@@ -273,7 +289,7 @@ end
 local function find_witness(victim, key, actor)
 	local t = start_timer()
 	local victim_id, comm = victim:id(), character_community(victim)
-	local shot_pos, dist_sqr = cfg.hearing and shots[victim_id], cfg.hear_dist * cfg.hear_dist
+	local shot_pos, dist_sqr = cfg.hear_dist > 0 and shots[victim_id], cfg.hear_dist * cfg.hear_dist
 	local ids, found = db.OnlineStalkers, nil
 	for i = 1, #ids do
 		local id = ids[i]
@@ -437,6 +453,7 @@ local function record_late_kill(victim, key, actor)
 			-- shortcut: at the limit the real loss is unknown, so nothing is recorded
 			if now > floor then
 				record(npcs, npc, lost, now + lost)
+				ledger.last = now_table()
 				log("%s lost %s (late kill in disguise)", npc:name(), lost)
 			end
 		end
@@ -513,12 +530,14 @@ local function forgive_accident(acc, key, actor)
 		if case then calmed[case] = true end
 	end
 	for case in pairs(calmed) do calm_case(case, actor) end
-	forgive_all(acc.npc)
+	local given = forgive_all(acc.npc)
 	for case in pairs(calmed) do note_calm(case, actor) end
 	for id, e in pairs(acc.npc) do
 		if was_hostile then ledger.forgave[id] = true end
 		settle_masked(id, e.masked)
 	end
+	local _, amount = next(given)
+	return was_hostile or (amount or 0) > 0
 end
 
 local function statistic_cost(name)
@@ -619,6 +638,7 @@ local function npc_on_death_callback(victim, who)
 		unseen = forgive_unseen_kill(victim, key, actor)
 	end
 	shots[id] = nil
+	for _, p in pairs(pending) do p.npc[id] = nil end
 	if ledger then
 		ledger.npc[id] = nil
 		ledger.masked_hit[id] = nil
@@ -640,30 +660,68 @@ local function actor_on_changed_slot(_, new_obj)
 	if not actor or Check_UI() then return end
 	close_check()
 	local now = time_global()
-	local accidents = ledger.accidents
+	local accidents, forgiven = ledger.accidents, false
 	for key, acc in pairs(accidents) do
 		if not acc.dead then
 			if acc.hits <= cfg.max_hits and not expired(acc, now) then
 				log("weapon put away: accident forgiven (%s hits)", acc.hits)
-				forgive_accident(acc, key, actor)
+				forgiven = forgive_accident(acc, key, actor) or forgiven
 				accidents[key] = nil
 			else
 				log("weapon put away: too late or too many hits (%s)", acc.hits)
 			end
 		end
 	end
+	if forgiven then tip("st_second_chance_accident") end
 end
 
-local function settle_disguise()
+-- The map was left: what was lost there in disguise now waits for its time.
+local function leave_map()
 	local old = ledger
 	ledger = nil
-	if not cfg.disguise then return end
+	if not (cfg.disguise and next(old.npc)) then return end
 	if old.exposed and cfg.expose_keeps then
 		log("left %s: cover was blown there, grudges stay", old.level)
 		return
 	end
-	log("left %s: forgiving", old.level)
-	forgive_all(old.npc)
+	local p = pending[old.level]
+	if not p then
+		p = { npc = {} }
+		pending[old.level] = p
+	end
+	p.last = old.last or now_table()
+	for id, e in pairs(old.npc) do
+		local had = p.npc[id]
+		if had and had.sec == e.sec then
+			had.lost, had.was = had.lost + e.lost, math_max(had.was, e.was)
+		else
+			p.npc[id] = e
+		end
+	end
+	log("left %s: grudges wait %s game hours", old.level, cfg.disguise_hours)
+end
+
+local function forgive_due()
+	if not (cfg.disguise and next(pending)) then return end
+	local now, here, given = game.get_game_time(), level.name(), false
+	for name, p in pairs(pending) do
+		if name ~= here and now:diffSec(utils_data.CTime_from_table(p.last)) >= cfg.disguise_hours * 3600 then
+			log("forgiving what was done in disguise on %s", name)
+			for _, amount in pairs(forgive_all(p.npc)) do
+				if amount > 0 then given = true end
+			end
+			pending[name] = nil
+		end
+	end
+	if given then tip("st_second_chance_disguise") end
+end
+
+-- The hours can pass while the player is already elsewhere, also in his sleep.
+local function actor_on_update()
+	local now = time_global()
+	if now < next_pending then return end
+	next_pending = now + PENDING_CHECK
+	forgive_due()
 end
 
 -- Exposure ------------------------------------------------------------------------------------------------------------
@@ -700,7 +758,8 @@ local function actor_on_first_update()
 	load_settings()
 	load_penalties()
 	take_over_kill_check()
-	if ledger and ledger.level ~= level.name() then settle_disguise() end
+	if ledger and ledger.level ~= level.name() then leave_map() end
+	forgive_due()
 end
 
 local function on_option_change()
@@ -718,11 +777,15 @@ local function save_state(m_data)
 		for _, acc in pairs(ledger.accidents) do acc.age = now - acc.start end
 	end
 	m_data.second_chance = ledger
+	m_data.second_chance_pending = next(pending) and { v = DATA_VERSION, maps = pending } or nil
 end
 
 local function load_state(m_data)
 	drop_check()
 	shots = {}
+	next_pending = 0
+	local p = m_data.second_chance_pending
+	pending = p and p.v == DATA_VERSION and p.maps or {}
 	local d = m_data.second_chance
 	ledger = d and d.v == DATA_VERSION and d.npc and d.accidents and d.forgave and d.masked_hit and d or nil
 	if ledger then
@@ -742,6 +805,7 @@ function on_game_start()
 	RegisterScriptCallback("npc_on_death_callback", npc_on_death_callback)
 	RegisterScriptCallback("actor_on_changed_slot", actor_on_changed_slot)
 	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+	RegisterScriptCallback("actor_on_update", actor_on_update)
 	RegisterScriptCallback("on_option_change", on_option_change)
 	RegisterScriptCallback("save_state", save_state)
 	RegisterScriptCallback("load_state", load_state)

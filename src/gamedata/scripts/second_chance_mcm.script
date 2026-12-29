@@ -10,9 +10,10 @@ function on_mcm_load()
 			{ id = "holster_time", type = "track", val = 2, min = 5, max = 120, step = 5, prec = 0, def = def.holster_time },
 			{ id = "disguise",     type = "check", val = 1, def = def.disguise },
 			{ id = "expose_keeps", type = "check", val = 1, def = def.expose_keeps },
+			{ id = "disguise_hours", type = "track", val = 2, min = 0, max = 72, step = 1, prec = 0, def = def.disguise_hours },
 			{ id = "unseen",       type = "check", val = 1, def = def.unseen },
-			{ id = "hearing",      type = "check", val = 1, def = def.hearing },
-			{ id = "hear_dist",    type = "track", val = 2, min = 10, max = 200, step = 5, prec = 0, def = def.hear_dist },
+			{ id = "hear_dist",    type = "track", val = 2, min = 0, max = 200, step = 5, prec = 0, def = def.hear_dist },
+			{ id = "messages",     type = "check", val = 1, def = def.messages },
 			{ id = "debug",        type = "check", val = 1, def = def.debug },
 		}
 	}

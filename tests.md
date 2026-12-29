@@ -10,8 +10,9 @@ Accidents (no disguise)
 5. Hit, save, load, holster within the time. Expected: forgiven.
 
 Disguise
-6. Disguised, not exposed: hit a neutral guard, get away, leave the map, come back. Expected: "given back" on arrival,
-   guards neutral again. Also with a save and load before leaving.
+6. Disguised, not exposed: hit a neutral guard, get away, leave the map, sleep 24 h there. Expected: "given back" a few
+   seconds after waking, guards neutral on return. Coming back before 24 h: still hostile. With the slider at 0: given
+   back on arrival. Also with a save and load before leaving.
 7. Kill with one shot; kill by bleeding. Expected: the rest of the group is recorded both times.
 8. Get exposed, then leave. Expected: "cover was blown", still hostile. Repeat with "Exposure keeps grudges" off.
 
@@ -34,6 +35,9 @@ Unseen kills (no disguise; the log names witnesses and the time of each pass in 
     Expected: the rest stays hostile.
 23. Unsilenced hit far from everyone, don't holster, walk within 50 m of a comrade out of sight, let the victim bleed out.
     Expected: "killed unseen".
+
+Messages
+24. Messages on: an accident forgiven and disguise grudges ending each show one tip. Off: none.
 
 General
 9. Load a save made without the mod; new game; MCM page in English and Russian, change + Apply, Default.

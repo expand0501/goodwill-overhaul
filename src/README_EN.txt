@@ -1,4 +1,4 @@
-Second Chance 0.2.3 by Expand
+Second Chance 0.3.0 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
 WHAT IT DOES
@@ -10,8 +10,9 @@ With this mod they forgive you in two cases, and unseen kills cost you nothing.
    By default: at most 3 hits, within 30 seconds, and nobody in the group killed.
    Each group forgives one accident per visit to a map. Opening the inventory
    does not count as putting the weapon away.
-2. Disguise. What you did in disguise is forgiven when you leave the map. Until
-   then everyone stays hostile. If your cover is blown, nothing you did in
+2. Disguise. What you did in disguise is forgiven 24 game hours after your last
+   attack, once you are on another map (sleeping counts). Until then everyone
+   stays hostile. If your cover is blown, nothing you did in
    disguise on that visit is forgiven (can be changed).
 3. Unseen kill. If no comrade of the victim noticed, a kill costs no goodwill,
    faction goodwill or reputation. A comrade notices when he sees you or the
@@ -25,7 +26,8 @@ Rules 1 and 2 don't give back faction goodwill or reputation.
 
 SETTINGS (MCM > Second Chance)
 Each rule on or off, hits allowed, time to holster, Exposure keeps grudges,
-hearing on or off and its distance, Debug log. Changes apply at once. Works without MCM on the default values.
+hours until disguised grudges end, hearing distance (0: only sight), Show
+messages (off by default), Debug log. Changes apply at once. Works without MCM on the default values.
 
 INSTALL
 MO2, any priority. Safe to add or remove mid-playthrough. After removal, grudges
