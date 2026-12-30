@@ -16,3 +16,12 @@ Read in the source 2026-12-29, unless noted. Older facts: `notes.md`. Engine = `
   `gameplay_silent_kills.script:148` | anomaly-1.5.3
 - Wearable Devices activates its item `wd_emptyhands` (slot 15) once the hands are empty, so `active_item()` is not nil then |
   `wd_hands_empty.script:134-160` | installed, seen in game 2026-12-30
+- Help in a fight (+50 or +100 reputation) is given inside the player's ATTACK, before the penalty, only if the victim hit someone within
+  the last 0.2 s | `relation_registry_actions.cpp:127-139`, `game_relations.ltx:245` | engine, anomaly-1.5.3, 2026-12-30
+- Ladder, `hide_weapon()` and `activate_slot(0)` send `actor_on_changed_slot` with nil; entering a vehicle does not |
+  `Actor_Movement.cpp:160`, `Inventory.cpp:890, 1535`, `Actor.cpp:1499` | engine, 2026-12-30
+- `xr_motivator` sends the death callback once, then unhooks it | `xr_motivator.script:396-400` | anomaly-1.5.3, 2026-12-30
+- Loading activates the saved slot on the first update | `bind_stalker.script:228` | anomaly-1.5.3, 2026-12-30
+- The id of a removed object can be used again soon after | `id_generator.h:89-138` | engine, 2026-12-30
+- `force_set_goodwill(v)` stores v minus faction goodwill and relation: with these at -2000, -5000 is stored as -3000 |
+  `relation_registry.cpp:161-179` | engine, 2026-12-30

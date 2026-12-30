@@ -1,4 +1,4 @@
-Second Chance 0.3.1-test1 by Expand
+Second Chance 0.3.1-test2 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
 WHAT IT DOES
@@ -9,7 +9,8 @@ With this mod they forgive you in two cases, and unseen kills cost you nothing.
 1. Accident. You hit a neutral or friendly NPC and put your weapon away.
    By default: at most 3 hits, within 30 seconds, and nobody in the group killed.
    Each group forgives one accident per visit to a map. Opening the inventory
-   does not count as putting the weapon away.
+   does not count as putting the weapon away. Climbing a ladder, getting into a car
+   or using an item with an animation does.
 2. Disguise. What you did in disguise is forgiven 24 game hours after your last
    attack that made them think worse of you, once you are on another map
    (sleeping counts). Until then everyone stays hostile. If your cover is blown,
@@ -18,7 +19,8 @@ With this mod they forgive you in two cases, and unseen kills cost you nothing.
    faction goodwill or reputation. A comrade notices when he sees you or the
    victim, or is within 50 m of you when you hit the victim without a silencer.
    Then you lose everything as usual, also if you kill him afterwards. Only what
-   happens to the victim himself counts, not an earlier attack on a comrade.
+   happens to the victim himself counts. An attack on a comrade in sight
+   costs only itself.
    A wounded victim keeps his group hostile until he dies. Kills by your
    companions cost you the same as before.
 

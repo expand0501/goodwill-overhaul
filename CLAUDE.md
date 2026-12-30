@@ -7,7 +7,8 @@ some game hours later, once the player is on another map; a kill nobody noticed 
 
 - **Accident rule** (disguised or not): starts with a hit on an NPC that is not hostile. Forgiven for the whole AI group
   when the hands become empty, if nobody of the group died by the player, hits <= limit and the time since the first hit
-  is within the limit. Once per group and map visit (**fixed**); a hit that made nobody hostile doesn't use it up.
+  is within the limit (judged when the hands became empty). Ladders, vehicles and animated item use empty the hands too: left
+  as it is (Expand 2026-12-30). Once per group and map visit (**fixed**); a hit that made nobody hostile doesn't use it up.
 - **Disguise rule:** personal goodwill lost through own hits and kills in disguise, minus what the accident rule gave
   back, returns `disguise_hours` game hours after the last such loss on that map (sleep counts), once the player is on
   another map. Arriving early keeps it pending; no further travel is needed (Expand 2026-12-29). Until then everyone
@@ -16,7 +17,8 @@ some game hours later, once the player is on another map; a kill nobody noticed 
   or the victim, or is within `hear_dist` of where the player stood at a hit without silencer (melee is silent, grenades are loud; an
   accident that was forgiven is no longer heard, Expand 2026-12-25).
   Checked at the first hit on a non-hostile NPC and at every kill by the player, hostile victims included. Only the victim's
-  own hits and death decide about his kill, not a seen attack on a comrade (Expand 2026-12-29). No witness:
+  own hits and death decide about his kill; a seen attack on a comrade costs only itself (Expand 2026-12-29, strict reading
+  confirmed 2026-12-30). No witness:
   faction goodwill, reputation and the group's personal goodwill are not lost. A witness: all losses stay for good, no
   time to silence him (Expand dropped that idea). A wounded living victim keeps his group's grudge until he dies.
   Companions' kills cost the same as before (Expand). Not returned: personal loss (up to 100 per hit or kill) of groups
@@ -35,7 +37,8 @@ some game hours later, once the player is on another map; a kill nobody noticed 
   second, opened only by the player's hit on a non-hostile NPC (or its open accident) or any stalker while disguised.
   Late disguised kills (bleeding) take one pass each. Witness rule: one pass at the first hit on a non-hostile NPC (plus
   the goodwill check) and one per kill by the player, a second one for an unseen kill of a non-hostile NPC; hits on hostile
-  NPCs scan nothing. While an accident can be forgiven, the hands are looked at four times a second.
+  NPCs scan nothing, except one witness look at the first hit on a further member while the group waits for a wounded victim.
+  The first kill in a group takes one more pass to note its members. While an accident can be forgiven, the hands are looked at four times a second.
 - NPCs don't recognise the same disguise later: idea for a later version, needs its own design.
 
 ## Files
@@ -66,6 +69,8 @@ some game hours later, once the player is on another map; a kill nobody noticed 
 
 - 0.3.1-test1: accident behind a window and an unseen script kill played in game once (`docs/history.md`, 2026-12-30). Offline tests
   only: weapon moved to the backpack, hit with empty hands, the new rule for seen kills, the Low fixes.
+- 0.3.1-test2: several victims in one group are proven offline only (suite `sc`, scenario `victims`, never got past its setup).
+- Known limits from the review of 0.3.1-test1 (`docs/reviews/2026-12-30-code-review-0.3.1-test1.md`): findings 9 and 10.
 - Known limits from the review of 0.3.0: `docs/reviews/2026-12-29-code-review-0.3.0.md`, status line. An attack left unsettled in a
   0.3.0 save does not give its 350 reputation back.
 - 0.3.0: accident and disguise rules run in game once (`docs/history.md`); unseen kills and most of `tests.md` not tested.

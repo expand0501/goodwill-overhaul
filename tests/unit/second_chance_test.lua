@@ -12,7 +12,7 @@ local function world(o)
 	w.db = { actor = actor, storage = {}, OnlineStalkers = {} }
 	local function clamp(v) return math.max(-3000, math.min(2000, v)) end
 	function w.add(id, group, good)
-		local n = { gid = id, g = group, good = good or 0, live = true, sec = "sim_" .. id }
+		local n = { gid = id, g = group, good = good or 0, live = true, sec = "sim_" .. id, bleeding = 0 }
 		n.id = function() return id end
 		n.name = function() return "npc" .. id end
 		n.section = function() return n.sec end
@@ -83,6 +83,7 @@ local function world(o)
 	w.objects[8] = { gun = true, weapon_is_silencer = function() return false end }
 	function w.hit(id, weapon, fatal)
 		local n = w.npc[id]
+		n.bleeding = 1
 		w.cb.npc_on_before_hit(n, { draftsman = actor, type = 0, power = 50, weapon_id = weapon or 7 })
 		if fatal then return end -- the engine registers no attack for a hit that kills
 		if w.limit then -- one attack per second, whoever is hit
@@ -681,6 +682,101 @@ T.test("messages: only when something was given back, whoever it was", function(
 	end
 	local w = plain({ messages = true }) w.hit(1) w.wait(1500) w.tick() w.npc[1].good, w.npc[2].good = -5000, -5000 w.holster()
 	T.eq(#w.tips, 0, "quest hostility")
+end)
+
+-- Friendly or not, the losses of each victim are judged for themselves.
+local function two_victims(faction)
+	local w = stealth({ accidents = false }) w.faction = faction or 0 w.add(4, 1) w.add(5, 1)
+	w.next = function() w.wait(1500) w.tick() w.cb.actor_on_update() end
+	return w
+end
+
+T.test("strict: a seen attack on a comrade costs only itself", function()
+	local w = two_victims() w.hit(1) w.next() w.npc[3].sees = "actor" w.hit(4) w.next() w.npc[3].sees = nil w.kill(1)
+	T.eq(w.npc[5].good, -100, "hostile group, comrade hit in sight") T.eq(w.tax, 0)
+	w.kill(4) T.eq(w.tax, 1, "his own hit was seen")
+	w = two_victims() w.hit(1) w.next() w.npc[3].sees = "actor" w.kill(4) w.npc[3].sees = nil w.next() w.kill(1)
+	T.eq(w.npc[5].good, -100, "comrade killed in sight") T.eq(w.tax, 1)
+	w = two_victims() w.hit(1) w.next() w.hit(4) w.next() w.kill(1) T.eq(w.npc[5].good, -2200, "waits for the other victim")
+	w.npc[3].sees = "actor" w.kill(4) T.eq(w.npc[5].good, -200, "his hit and death stay lost, not the first victim's")
+	w = two_victims(2500) w.hit(1) w.next() w.npc[3].sees = "actor" w.hit(4) w.next() w.npc[3].sees = nil w.hit(2) w.next()
+	w.kill(1) w.kill(2) T.eq(w.npc[5].good, -1000, "friendly group: the seen hit cost 1000")
+	w = two_victims() w.npc[3].sees = "actor" w.hit(1) w.next() w.kill(1) T.eq(w.npc[5].good, -2100, "all seen: all stays")
+	w = two_victims(2500) w.npc[3].sees = "actor" w.hit(1) w.next() w.npc[3].sees = nil w.npc[5].good = 500 w.kill(4)
+	T.eq(w.npc[5].good, 500, "only a seen wound left: the kill gives back what it cost")
+	w = two_victims(3500) w.npc[5].good = 2000 w.hit(1) w.next() w.hit(4) w.next() w.kill(4) w.next()
+	w.npc[3].sees = "actor" w.hit(1) w.next() w.kill(1) T.eq(w.npc[5].good, -2000, "his first hit and his death stay lost, the comrade's 2000 come back")
+	w = two_victims(4500) w.npc[5].good = 2000 w.hit(1) w.next() w.kill(4) w.next() T.eq(w.npc[5].good, -2000)
+	w.npc[3].sees = "actor" w.hit(1) w.next() w.npc[3].sees = nil w.npc[1].live = false
+	w.cb.npc_on_death_callback(w.npc[1], w.npc[3]) T.eq(w.npc[5].good, -1000, "the unseen kill comes back")
+	w = two_victims() w.hit(1) w.next() w.reload() w.npc[3].sees = "actor" w.hit(4) w.reload() w.npc[3].sees = nil w.kill(1)
+	T.eq(w.npc[5].good, -100, "saves in between")
+end)
+
+T.test("strict: what others do to the goodwill meanwhile is not the attack's cost", function()
+	local w = two_victims() w.hit(1) w.next() w.npc[3].sees = "actor" w.hit(4) w.cb.actor_on_update() w.npc[3].sees = nil
+	w.npc[5].good = w.npc[5].good - 300 w.next() w.kill(1) T.eq(w.npc[5].good, -100)
+end)
+
+T.test("disguise: an unseen kill in the same second does not eat an older grudge", function()
+	local w = stealth({ accidents = false }) w.disguised = true w.faction = 2500 w.add(4, 1) w.add(5, 1) w.npc[2].good = 0
+	w.npc[3].sees = "actor" w.hit(4) w.wait(1500) w.tick() w.npc[3].sees = nil
+	w.wait(5000) w.hit(1, 7, true) w.kill(1) w.wait(1500) w.tick() T.eq(w.npc[5].good, -2000)
+	w.travel("l02") T.eq(w.npc[5].good, 0)
+end)
+
+T.test("accident: the time counts until the hands became empty", function()
+	local w = plain() w.hit(1) w.wait(29000) w.held = false w.frames(2500) T.eq(w.npc[1].good, 0, "empty at 29 s")
+	w = plain() w.hit(1) w.wait(28000) w.ui = true w.holster() w.frames(3000) w.ui = false w.frames(1500)
+	T.eq(w.npc[1].good, 0, "put away at 28 s behind a window")
+	w = plain() w.hit(1) w.wait(20000) w.ui = true w.held = false w.frames(15000) w.ui = false w.held = true w.frames(1000) w.held = false w.frames(2000)
+	T.eq(w.npc[1].good, -2000, "the window gave the weapon back, put away too late")
+end)
+
+T.test("reputation: a gain in the same second does not hide the penalty", function()
+	for _, gain in ipairs({ 10, 100 }) do
+		local w = stealth() w.hit(1) w.rep = w.rep + gain w.wait(1500) w.tick() w.kill(1) T.eq(w.rep, gain)
+	end
+	local w = stealth() w.hit(1, 7, true) w.kill(1) T.eq(w.rep, 0, "a hit that killed cost nothing itself")
+end)
+
+T.test("accident: none after a kill in the group, whenever it was", function()
+	local w = plain() w.add(4, 1) w.kill(1) w.npc[2].good, w.npc[4].good = 0, 0 w.hit(2) w.holster() T.eq(w.npc[4].good, -2000, "killed before")
+	w = plain() w.add(4, 1) w.faction = 3000 w.hit(1) w.holster() w.kill(1) w.faction = 0 w.npc[2].good, w.npc[4].good = 0, 0
+	w.hit(2) w.holster() T.eq(w.npc[4].good, -2000, "forgiven, then he bled out")
+	w = plain() w.kill(1) w.kill(2) w.add(4, 1) w.hit(4) w.holster() T.eq(w.npc[4].good, 0, "a new squad there")
+	w = plain() w.kill(1) w.npc[2].g = 9 w.add(4, 1) w.add(5, 1) w.add(6, 1) w.kill(4) w.npc[5].good, w.npc[6].good = 0, 0 w.hit(5) w.holster()
+	T.eq(w.npc[6].good, -2000, "a kill in the squad that took the place of another")
+	w = plain() w.add(4, 1) w.cb.npc_on_death_callback(w.npc[1], w.npc[3]) w.hit(2) w.holster() T.eq(w.npc[4].good, 0, "killed by another")
+end)
+
+T.test("disguise: an old hit does not decide about a later kill without one", function()
+	for _, first in ipairs({ true, false }) do
+		local w = world({ cfg = { unseen = false, accidents = false } }) w.add(1, 1, 2000) w.add(2, 1, 2000) w.faction = 3000
+		w.disguised = first w.hit(1) w.wait(1500) w.tick() w.wait(60000) w.npc[1].bleeding = 0 w.disguised = not first
+		w.kill(1) w.tick() T.eq(w.npc[2].good, -2000) w.travel("l02")
+		T.eq(w.npc[2].good, 0, "only what was done in disguise, hit disguised: " .. tostring(first))
+	end
+	local w = world({ cfg = { unseen = false, accidents = false } }) w.add(1, 1) w.add(2, 1) w.hit(1) w.wait(60000) w.tick() w.disguised = false w.kill(1)
+	w.travel("l02") T.eq(w.npc[2].good, 0, "bled out")
+end)
+
+T.test("hearing: an old shot is forgotten", function()
+	local w = stealth() w.faction = 3000 w.hit(1, 8) w.wait(61000) w.tick() w.npc[3].x = 10 w.kill(1) T.eq(w.tax, 0)
+end)
+
+T.test("an NPC with the id of a gone one inherits nothing", function()
+	local function reborn(w) w.npc[1].sec = "sim_other" w.npc[1].live = true w.npc[1].bleeding = 0 for i = 1, 2 do w.npc[i].good = 0 end end
+	local w = stealth() w.hit(1, 8) w.wait(1500) w.tick() reborn(w) w.npc[3].x = 10 w.kill(1) T.eq(w.tax, 0, "shot")
+	w = stealth() w.npc[3].sees = "actor" w.hit(1) w.wait(1500) w.tick() w.npc[3].sees = nil reborn(w) w.kill(1) T.eq(w.tax, 0, "seen")
+	w = plain() w.hit(1) w.holster() reborn(w) w.wait(1500) w.hit(1) w.holster() T.eq(w.npc[1].good, 0, "accident")
+	w = plain() w.hit(1) w.holster() w.wait(1500) w.hit(1) w.holster() T.eq(w.npc[1].good, -2000, "the same NPC: once")
+end)
+
+T.test("a save of 0.3.1-test1 loads", function()
+	local w = two_victims() w.hit(1) w.next() local m = {} w.cb.save_state(m) local led = m.second_chance
+	for _, case in pairs(led.cases) do case.seen = true end led.masked_hit = { [1] = false, [4] = true } led.forgave = { [4] = true }
+	w.cb.load_state(m) w.cb.actor_on_update() w.hit(4) w.kill(4) w.kill(1) T.eq(w.npc[5].good, -2300, "what was seen before stays lost")
 end)
 
 return T.run()

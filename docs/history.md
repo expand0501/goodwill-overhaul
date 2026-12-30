@@ -1,5 +1,13 @@
 # History
 
+## 0.3.1-test2: game runs (2026-12-30)
+
+Profile `Claude Test` (live link), Quark, save `claude_test`, suite `sc`, script hits.
+
+- 20261230-133645: `window` and `takedown` PASS on the final code (same checks as in test1).
+- 20261230-133204, 20261230-133421: `victims` (two members hit and killed unseen) UNCLEAR, test faults: empty hands forgave the hit,
+  a test NPC was a witness, then no free place. Not proven in game: several victims in one group.
+
 ## 0.3.1-test1: game runs (2026-12-30)
 
 Profile `Claude Test` (live link), Quark, save `claude_test`, suite `sc`, scenarios `window` and `takedown`, script hits.

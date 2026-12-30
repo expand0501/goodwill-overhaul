@@ -5,10 +5,16 @@
 - Fixed: an unseen kill without a hit, such as the silent takedown of Stealth Overhaul Reworked, made the victim's group
   hostile for good. In disguise it was not remembered either.
 - Fixed: an accident was not forgiven when the hands became empty while a window was open, or before the hit (a grenade).
-- Changed: only hits on the victim himself and his death decide whether a kill was seen. An earlier attack on a comrade that
-  was seen no longer makes a later unseen kill cost everything.
-- Fixed: with high standing in a faction, unseen kills could give back more reputation than was lost.
+- Changed: only hits on the victim himself and his death decide whether his kill was seen. An attack on a comrade in sight
+  costs only itself; what the unseen kill cost still comes back.
+- Fixed: the time to holster counts until the hands are empty, also when that happens behind a window.
+- Fixed: an accident was forgiven although a member of the group had been killed before it.
+- Fixed: an unseen kill could cancel part of an older disguise grudge, which then never ended.
+- Fixed: with high standing in a faction, unseen kills could give back more reputation than was lost; with reputation
+  gained in the same second, too little.
 - Fixed: a loud shot at a hostile NPC was forgotten when he was then finished silently.
+- Fixed: an old loud shot or an old hit in disguise no longer decides about a much later kill, and an NPC no longer inherits
+  notes about one that is gone.
 - Fixed: the message about a forgiven accident could be missing, or appear when nothing was given back.
 - Fixed: with Anomaly's "Silent kills" on, an NPC finding a body counted as shot by the player.
 
