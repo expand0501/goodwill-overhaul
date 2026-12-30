@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.1-test1 (2026-12-30)
+
+- Fixed: an unseen kill without a hit, such as the silent takedown of Stealth Overhaul Reworked, made the victim's group
+  hostile for good. In disguise it was not remembered either.
+- Fixed: an accident was not forgiven when the hands became empty while a window was open, or before the hit (a grenade).
+- Changed: only hits on the victim himself and his death decide whether a kill was seen. An earlier attack on a comrade that
+  was seen no longer makes a later unseen kill cost everything.
+- Fixed: with high standing in a faction, unseen kills could give back more reputation than was lost.
+- Fixed: a loud shot at a hostile NPC was forgotten when he was then finished silently.
+- Fixed: the message about a forgiven accident could be missing, or appear when nothing was given back.
+- Fixed: with Anomaly's "Silent kills" on, an NPC finding a body counted as shot by the player.
+
 ## 0.3.0 (2026-12-29)
 
 - Changed: disguise grudges end 24 game hours after your last attack in disguise, once you are on another map (before:

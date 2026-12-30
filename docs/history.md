@@ -1,5 +1,15 @@
 # History
 
+## 0.3.1-test1: game runs (2026-12-30)
+
+Profile `Claude Test` (live link), Quark, save `claude_test`, suite `sc`, scenarios `window` and `takedown`, script hits.
+
+- 20261229-180748 and 20261230-123214: `window` FAIL. After the inventory closed, the hands held `wd_emptyhands` of Wearable
+  Devices, which the check took for a weapon. Fixed, with an offline test. `takedown` UNCLEAR (a witness; then no free place).
+- 20261230-123623: both PASS. Accident forgiven about 1 s after the inventory closed, not while it was open. A kill without a hit
+  that nobody saw: the comrade's 2000 goodwill and 75 reputation came back.
+- Not tested in game: the real takedown of Stealth Overhaul Reworked, moving the weapon to the backpack in the inventory.
+
 ## 0.3.0: game run 20261229-145115 (2026-12-29)
 
 Profile `Claude Test` (live link), Quark, save `claude_test`, suite `sc`, disguise faked, script hits.

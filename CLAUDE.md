@@ -15,7 +15,8 @@ some game hours later, once the player is on another map; a kill nobody noticed 
 - **Unseen kill rule** (0.2.0): witness = living, non-companion NPC of the victim's faction or AI group that sees the player
   or the victim, or is within `hear_dist` of where the player stood at a hit without silencer (melee is silent, grenades are loud; an
   accident that was forgiven is no longer heard, Expand 2026-12-25).
-  Checked at the first hit on a non-hostile NPC and at every kill by the player, hostile victims included. No witness:
+  Checked at the first hit on a non-hostile NPC and at every kill by the player, hostile victims included. Only the victim's
+  own hits and death decide about his kill, not a seen attack on a comrade (Expand 2026-12-29). No witness:
   faction goodwill, reputation and the group's personal goodwill are not lost. A witness: all losses stay for good, no
   time to silence him (Expand dropped that idea). A wounded living victim keeps his group's grudge until he dies.
   Companions' kills cost the same as before (Expand). Not returned: personal loss (up to 100 per hit or kill) of groups
@@ -33,7 +34,8 @@ some game hours later, once the player is on another map; a kill nobody noticed 
 - Costly method, approved for this use only: one pass over `db.OnlineStalkers` per check, at most about one check per
   second, opened only by the player's hit on a non-hostile NPC (or its open accident) or any stalker while disguised.
   Late disguised kills (bleeding) take one pass each. Witness rule: one pass at the first hit on a non-hostile NPC (plus
-  the goodwill check) and one per kill by the player; hits on hostile NPCs scan nothing.
+  the goodwill check) and one per kill by the player, a second one for an unseen kill of a non-hostile NPC; hits on hostile
+  NPCs scan nothing. While an accident can be forgiven, the hands are looked at four times a second.
 - NPCs don't recognise the same disguise later: idea for a later version, needs its own design.
 
 ## Files
@@ -41,7 +43,7 @@ some game hours later, once the player is on another map; a kill nobody noticed 
 - `src/gamedata/scripts/second_chance.script`: all logic, `DEFAULTS`, log tag `[second_chance]`.
 - `src/gamedata/scripts/second_chance_mcm.script`: MCM page.
 - `tests/unit/second_chance_test.lua`: offline tests with a model of the engine's goodwill rules.
-- `docs/notes.md`: the engine facts the mod relies on. `tests.md`: in-game test list.
+- `docs/notes.md`, `docs/game-facts.md`: the engine facts the mod relies on. `docs/rules.md`: what must stay true. `tests.md`: in-game test list.
 
 ## Dependencies and conflicts
 
@@ -53,6 +55,7 @@ some game hours later, once the player is on another map; a kill nobody noticed 
 ## Related installed mods
 
 - G.A.M.M.A. Disguise does not remove patches: the `gameplay_disguise.script` that loads (profile `Claude Test`).
+- Wearable Devices: puts the item `wd_emptyhands` in the empty hands; `check_hands` treats it as nothing.
 - G.A.M.M.A. Killing Friends Reduces Goodwill: faction goodwill and reputation for kills, called by our script.
 - G.A.M.M.A. Economy: `game_relations.ltx`, the penalties read by the mod.
 - Arena Reforged, Tosox Mini Mods Repo, FDDA Redone: patch other functions of `gameplay_disguise`.
@@ -61,6 +64,10 @@ some game hours later, once the player is on another map; a kill nobody noticed 
 
 ## Open items
 
+- 0.3.1-test1: accident behind a window and an unseen script kill played in game once (`docs/history.md`, 2026-12-30). Offline tests
+  only: weapon moved to the backpack, hit with empty hands, the new rule for seen kills, the Low fixes.
+- Known limits from the review of 0.3.0: `docs/reviews/2026-12-29-code-review-0.3.0.md`, status line. An attack left unsettled in a
+  0.3.0 save does not give its 350 reputation back.
 - 0.3.0: accident and disguise rules run in game once (`docs/history.md`); unseen kills and most of `tests.md` not tested.
 - Known gap: hostility a script sets above the engine's limit (-3000), e.g. `set_relation(enemy)` = -1000, on an NPC that
   also holds a recorded grudge can be softened when that grudge is forgiven.
