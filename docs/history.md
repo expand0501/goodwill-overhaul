@@ -1,5 +1,10 @@
 # History
 
+## 0.3.1-test5: game run after the rename (2026-12-30)
+
+- 20261230-142926: `accident` and `disguise` PASS (profile `Claude Test`, live link, Quark, save `claude_test`). Grudges were kept
+  under the new save keys through a load and a map change.
+
 ## 0.3.1-test2: game runs (2026-12-30)
 
 Profile `Claude Test` (live link), Quark, save `claude_test`, suite `sc`, script hits.
