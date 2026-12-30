@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- No Hard Feelings 0.3.1-test3 by Expand -->
+<!-- Goodwill Overhaul 0.3.1-test4 by Expand -->
 <string_table>
 	<string id="ui_mcm_menu_second_chance">
-		<text>No Hard Feelings</text>
+		<text>Goodwill Overhaul</text>
 	</string>
 	<string id="ui_mcm_second_chance_title">
-		<text>No Hard Feelings</text>
+		<text>Goodwill Overhaul</text>
 	</string>
 	<string id="ui_mcm_second_chance_credits">
-		<text>No Hard Feelings от Expand. NPC прощают случайное попадание, если вовремя убрать оружие, а со временем и то, что вы сделали под маскировкой. Незамеченные убийства ничего не стоят. Изменения применяются сразу.</text>
+		<text>Goodwill Overhaul от Expand. NPC прощают случайное попадание, если вовремя убрать оружие, а со временем и то, что вы сделали под маскировкой. Незамеченные убийства ничего не стоят. Изменения применяются сразу.</text>
 	</string>
 	<string id="ui_mcm_second_chance_accidents">
 		<text>Прощать случайные попадания</text>

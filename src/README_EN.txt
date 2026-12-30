@@ -1,4 +1,4 @@
-No Hard Feelings 0.3.1-test3 by Expand
+Goodwill Overhaul 0.3.1-test4 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
 WHAT IT DOES
@@ -27,7 +27,7 @@ With this mod they forgive you in two cases, and unseen kills cost you nothing.
 Not forgiven: other attacks without a disguise, and quest hostility.
 Rules 1 and 2 don't give back faction goodwill or reputation.
 
-SETTINGS (MCM > No Hard Feelings)
+SETTINGS (MCM > Goodwill Overhaul)
 Each rule on or off, hits allowed, time to holster, Exposure keeps grudges,
 hours until disguised grudges end, hearing distance (0: only sight), Show
 messages (off by default), Debug log. Changes apply at once. Works without MCM on the default values.

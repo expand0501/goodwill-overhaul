@@ -1,4 +1,4 @@
--- MCM menu for No Hard Feelings by Expand. Defaults: DEFAULTS in second_chance.script.
+-- MCM menu for Goodwill Overhaul by Expand. Defaults: DEFAULTS in second_chance.script.
 function on_mcm_load()
 	local def = second_chance.DEFAULTS
 	return {
