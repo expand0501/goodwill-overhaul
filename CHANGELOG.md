@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.1-test1 (2026-12-30)
+## 0.3.1-test2 (2026-12-30)
 
 - Fixed: an unseen kill without a hit, such as the silent takedown of Stealth Overhaul Reworked, made the victim's group
   hostile for good. In disguise it was not remembered either.
