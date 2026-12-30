@@ -1,4 +1,4 @@
-Goodwill Overhaul 0.3.1-test5 by Expand
+Goodwill Overhaul 1.0.0 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
 WHAT IT DOES
