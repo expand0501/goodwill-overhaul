@@ -1,10 +1,13 @@
-# Second Chance
+# No Hard Feelings
 
 Goal: NPCs forgive an accidental hit when the player puts the weapon away in time, and what the player did in disguise
-some game hours later, once the player is on another map; a kill nobody noticed costs nothing. Working title. Built from `mods\disguise-grudges` (never committed or released), which it replaces.
+some game hours later, once the player is on another map; a kill nobody noticed costs nothing. Built from `mods\disguise-grudges` (never committed or released), which it replaces.
 
 ## Decisions (Expand's yes: 2026-12-24)
 
+- **Name** (Expand 2026-12-30): No Hard Feelings, formerly Second Chance; one mod, not split. Tagline: "Accidents forgiven, unseen
+  kills go unpunished". The folder, live link, script names, MCM id, save keys and log tag stay `second_chance`; the GitHub
+  repository is to be `no-hard-feelings`.
 - **Accident rule** (disguised or not): starts with a hit on an NPC that is not hostile. Forgiven for the whole AI group
   when the hands become empty, if nobody of the group died by the player, hits <= limit and the time since the first hit
   is within the limit (judged when the hands became empty). Ladders, vehicles and animated item use empty the hands too: left
@@ -85,4 +88,4 @@ some game hours later, once the player is on another map; a kill nobody noticed 
 - Known gap (Expand, 2026-12-24: left as it is): after an unseen kill, a group that waits for a wounded member stays hostile
   when that member dies to an anomaly, a vehicle or Anomaly's silent kills. `xr_motivator` sends no death callback then.
 - Known gap: at the lowest reputation (-4000) an unseen kill gives no reputation back, because the real loss is unknown.
-- GitHub repository not created (ask public / private).
+- GitHub repository not created: `expand0501/no-hard-feelings`, the name the readme and license link to (ask public / private).

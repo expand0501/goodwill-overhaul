@@ -1,4 +1,6 @@
-# Second Chance
+# No Hard Feelings
+
+*Accidents forgiven, unseen kills go unpunished.*
 
 In S.T.A.L.K.E.R. Anomaly G.A.M.M.A. one stray bullet makes an NPC and their group hostile for good, and disguises don't
 matter to a personal grudge. With this mod they forgive you:
@@ -7,7 +9,7 @@ matter to a personal grudge. With this mod they forgive you:
 - **Disguise:** what you did in disguise is forgiven some game hours later, once you are on another map, unless your cover was blown.
 - **Unseen kills:** a kill that no comrade of the victim saw or heard costs no goodwill or reputation.
 
-[Download the latest release](https://github.com/expand0501/second-chance/releases/latest).
+[Download the latest release](https://github.com/expand0501/no-hard-feelings/releases/latest).
 
 Install with MO2; it can be added or removed mid-playthrough. See the
 [English instructions](src/README_EN.txt) or the [Russian instructions](src/README_RU.txt).
@@ -18,6 +20,8 @@ By Expand. Ideas from Smart Standdown by Jack_Harris and Goodwill Reset by eslid
 
 ## По-русски
 
+*Случайности прощаются, незамеченные убийства сходят с рук.*
+
 Одна шальная пуля навсегда делает NPC и его группу враждебными, а маскировка на личную обиду не влияет. С этим модом
 вас прощают:
 
@@ -25,4 +29,4 @@ By Expand. Ideas from Smart Standdown by Jack_Harris and Goodwill Reset by eslid
 - **Маскировка:** сделанное под маскировкой прощается через несколько игровых часов, когда вы на другой локации, если вас не раскрыли.
 - **Незамеченные убийства:** если никто из товарищей жертвы ничего не видел и не слышал, отношение и репутация не падают.
 
-[Скачать последнюю версию](https://github.com/expand0501/second-chance/releases/latest) · [Инструкция на русском](src/README_RU.txt)
+[Скачать последнюю версию](https://github.com/expand0501/no-hard-feelings/releases/latest) · [Инструкция на русском](src/README_RU.txt)

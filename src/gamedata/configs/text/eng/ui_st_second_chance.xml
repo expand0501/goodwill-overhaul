@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- Second Chance 0.3.1-test2 by Expand -->
+<!-- No Hard Feelings 0.3.1-test3 by Expand -->
 <string_table>
 	<string id="ui_mcm_menu_second_chance">
-		<text>Second Chance</text>
+		<text>No Hard Feelings</text>
 	</string>
 	<string id="ui_mcm_second_chance_title">
-		<text>Second Chance</text>
+		<text>No Hard Feelings</text>
 	</string>
 	<string id="ui_mcm_second_chance_credits">
-		<text>Second Chance by Expand. NPCs forgive an accidental hit if you put your weapon away in time, and in time what you did in disguise. Kills nobody noticed cost nothing. Changes apply at once.</text>
+		<text>No Hard Feelings by Expand. NPCs forgive an accidental hit if you put your weapon away in time, and in time what you did in disguise. Kills nobody noticed cost nothing. Changes apply at once.</text>
 	</string>
 	<string id="ui_mcm_second_chance_accidents">
 		<text>Forgive accidents</text>

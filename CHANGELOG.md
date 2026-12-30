@@ -2,6 +2,7 @@
 
 ## 0.3.1-test2 (2026-12-30)
 
+- Renamed: No Hard Feelings, formerly Second Chance. MCM settings and saves carry over.
 - Fixed: an unseen kill without a hit, such as the silent takedown of Stealth Overhaul Reworked, made the victim's group
   hostile for good. In disguise it was not remembered either.
 - Fixed: an accident was not forgiven when the hands became empty while a window was open, or before the hit (a grenade).
