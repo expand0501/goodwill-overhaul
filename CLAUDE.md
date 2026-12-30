@@ -6,8 +6,9 @@ some game hours later, once the player is on another map; a kill nobody noticed 
 ## Decisions (Expand's yes: 2026-12-24)
 
 - **Name** (Expand 2026-12-30): Goodwill Overhaul, formerly Second Chance; one mod, not split. Tagline: "Accidents, disguise and
-  stealth kills". The folder, live link, script names, MCM id, save keys and log tag stay `second_chance`; the GitHub
-  repository is to be `goodwill-overhaul`.
+  stealth kills". Everything carries the new name since
+  0.3.1-test5 (old MCM values and pending grudges in saves are dropped, no migration); the GitHub repository is to be
+  `goodwill-overhaul`.
 - **Accident rule** (disguised or not): starts with a hit on an NPC that is not hostile. Forgiven for the whole AI group
   when the hands become empty, if nobody of the group died by the player, hits <= limit and the time since the first hit
   is within the limit (judged when the hands became empty). Ladders, vehicles and animated item use empty the hands too: left
@@ -46,9 +47,9 @@ some game hours later, once the player is on another map; a kill nobody noticed 
 
 ## Files
 
-- `src/gamedata/scripts/second_chance.script`: all logic, `DEFAULTS`, log tag `[second_chance]`.
-- `src/gamedata/scripts/second_chance_mcm.script`: MCM page.
-- `tests/unit/second_chance_test.lua`: offline tests with a model of the engine's goodwill rules.
+- `src/gamedata/scripts/goodwill_overhaul.script`: all logic, `DEFAULTS`, log tag `[goodwill_overhaul]`.
+- `src/gamedata/scripts/goodwill_overhaul_mcm.script`: MCM page.
+- `tests/unit/goodwill_overhaul_test.lua`: offline tests with a model of the engine's goodwill rules.
 - `docs/notes.md`, `docs/game-facts.md`: the engine facts the mod relies on. `docs/rules.md`: what must stay true. `tests.md`: in-game test list.
 
 ## Dependencies and conflicts

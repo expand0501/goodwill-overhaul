@@ -1,10 +1,10 @@
--- MCM menu for Goodwill Overhaul by Expand. Defaults: DEFAULTS in second_chance.script.
+-- MCM menu for Goodwill Overhaul by Expand. Defaults: DEFAULTS in goodwill_overhaul.script.
 function on_mcm_load()
-	local def = second_chance.DEFAULTS
+	local def = goodwill_overhaul.DEFAULTS
 	return {
-		id = "second_chance", sh = true, gr = {
-			{ id = "title",        type = "slide", link = "ui_options_slider_player", text = "ui_mcm_second_chance_title", size = {512, 50}, spacing = 20 },
-			{ id = "credits",      type = "desc",  text = "ui_mcm_second_chance_credits" },
+		id = "goodwill_overhaul", sh = true, gr = {
+			{ id = "title",        type = "slide", link = "ui_options_slider_player", text = "ui_mcm_goodwill_overhaul_title", size = {512, 50}, spacing = 20 },
+			{ id = "credits",      type = "desc",  text = "ui_mcm_goodwill_overhaul_credits" },
 			{ id = "accidents",    type = "check", val = 1, def = def.accidents },
 			{ id = "max_hits",     type = "track", val = 2, min = 1, max = 10, step = 1, prec = 0, def = def.max_hits },
 			{ id = "holster_time", type = "track", val = 2, min = 5, max = 120, step = 5, prec = 0, def = def.holster_time },

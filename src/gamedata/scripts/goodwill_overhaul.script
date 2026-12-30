@@ -1,5 +1,5 @@
 --[[
-	Goodwill Overhaul 0.3.1-test4 by Expand
+	Goodwill Overhaul 0.3.1-test5 by Expand
 	NPCs forgive an accidental hit when the player puts the weapon away in time, and grudges earned in disguise some game
 	hours later, once the player is on another map. A kill that nobody saw or heard costs no goodwill or reputation.
 
@@ -19,8 +19,8 @@
 	- Accidents and disguise leave faction goodwill and reputation alone. Goodwill changed by scripts is left alone.
 --]]
 
-local TAG          = "[second_chance]"
-local MCM_ID       = "second_chance"
+local TAG          = "[goodwill_overhaul]"
+local MCM_ID       = "goodwill_overhaul"
 local DATA_VERSION = 1
 local CHECK_TIME   = 1  -- seconds from the first hit to the second reading
 local SAME_SHOT    = 50 -- ms; hits closer together than this are one shot (buckshot)
@@ -809,7 +809,7 @@ local function forgive_accidents(actor, at)
 			log("weapon put away: too late or too many hits (%s)", acc.hits)
 		end
 	end
-	if forgiven then tip("st_second_chance_accident") end
+	if forgiven then tip("st_goodwill_overhaul_accident") end
 end
 
 local function actor_on_changed_slot(_, new_obj)
@@ -879,7 +879,7 @@ local function forgive_due()
 			pending[name] = nil
 		end
 	end
-	if given then tip("st_second_chance_disguise") end
+	if given then tip("st_goodwill_overhaul_disguise") end
 end
 
 -- The hours can pass while the player is already elsewhere, also in his sleep.
@@ -948,17 +948,17 @@ local function save_state(m_data)
 		local now = time_global()
 		for _, acc in pairs(ledger.accidents) do acc.age = now - acc.start end
 	end
-	m_data.second_chance = ledger
-	m_data.second_chance_pending = next(pending) and { v = DATA_VERSION, maps = pending } or nil
+	m_data.goodwill_overhaul = ledger
+	m_data.goodwill_overhaul_pending = next(pending) and { v = DATA_VERSION, maps = pending } or nil
 end
 
 local function load_state(m_data)
 	drop_check()
 	shots = {}
 	next_pending, next_hands, emptied, empty_since = 0, 0, nil, nil
-	local p = m_data.second_chance_pending
+	local p = m_data.goodwill_overhaul_pending
 	pending = p and p.v == DATA_VERSION and p.maps or {}
-	local d = m_data.second_chance
+	local d = m_data.goodwill_overhaul
 	ledger = d and d.v == DATA_VERSION and d.npc and d.accidents and d.forgave and d.masked_hit and d or nil
 	if ledger then
 		local now = time_global()

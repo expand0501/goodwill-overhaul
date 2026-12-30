@@ -1,79 +1,79 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- Goodwill Overhaul 0.3.1-test4 by Expand -->
+<!-- Goodwill Overhaul 0.3.1-test5 by Expand -->
 <string_table>
-	<string id="ui_mcm_menu_second_chance">
+	<string id="ui_mcm_menu_goodwill_overhaul">
 		<text>Goodwill Overhaul</text>
 	</string>
-	<string id="ui_mcm_second_chance_title">
+	<string id="ui_mcm_goodwill_overhaul_title">
 		<text>Goodwill Overhaul</text>
 	</string>
-	<string id="ui_mcm_second_chance_credits">
+	<string id="ui_mcm_goodwill_overhaul_credits">
 		<text>Goodwill Overhaul by Expand. NPCs forgive an accidental hit if you put your weapon away in time, and in time what you did in disguise. Kills nobody noticed cost nothing. Changes apply at once.</text>
 	</string>
-	<string id="ui_mcm_second_chance_accidents">
+	<string id="ui_mcm_goodwill_overhaul_accidents">
 		<text>Forgive accidents</text>
 	</string>
-	<string id="ui_mcm_second_chance_accidents_desc">
+	<string id="ui_mcm_goodwill_overhaul_accidents_desc">
 		<text>On: if you hit a neutral or friendly NPC and then put your weapon away, the NPC and their group forgive you. This works once per group on each visit to a map, and not if you killed one of them. Off: putting your weapon away changes nothing.</text>
 	</string>
-	<string id="ui_mcm_second_chance_max_hits">
+	<string id="ui_mcm_goodwill_overhaul_max_hits">
 		<text>Accident: hits allowed</text>
 	</string>
-	<string id="ui_mcm_second_chance_max_hits_desc">
+	<string id="ui_mcm_goodwill_overhaul_max_hits_desc">
 		<text>How many of your shots or blows may hit the group and still count as an accident. A shotgun blast is one hit. Used only with "Forgive accidents" on.</text>
 	</string>
-	<string id="ui_mcm_second_chance_holster_time">
+	<string id="ui_mcm_goodwill_overhaul_holster_time">
 		<text>Accident: time to holster (seconds)</text>
 	</string>
-	<string id="ui_mcm_second_chance_holster_time_desc">
+	<string id="ui_mcm_goodwill_overhaul_holster_time_desc">
 		<text>How long after the first hit you can still put your weapon away and be forgiven. Used only with "Forgive accidents" on.</text>
 	</string>
-	<string id="ui_mcm_second_chance_disguise">
+	<string id="ui_mcm_goodwill_overhaul_disguise">
 		<text>Forgive disguised grudges</text>
 	</string>
-	<string id="ui_mcm_second_chance_disguise_desc">
+	<string id="ui_mcm_goodwill_overhaul_disguise_desc">
 		<text>On: NPCs made hostile by your hits and kills in disguise forgive you after you have left the map and some time has passed. Off: they stay hostile. This rule never gives back faction goodwill or reputation.</text>
 	</string>
-	<string id="ui_mcm_second_chance_expose_keeps">
+	<string id="ui_mcm_goodwill_overhaul_expose_keeps">
 		<text>Exposure keeps grudges</text>
 	</string>
-	<string id="ui_mcm_second_chance_expose_keeps_desc">
+	<string id="ui_mcm_goodwill_overhaul_expose_keeps_desc">
 		<text>On: if your cover is blown, leaving the map forgives nothing you did on that visit. Off: what you did before you were exposed is still forgiven. Does not affect accidents.</text>
 	</string>
-	<string id="ui_mcm_second_chance_unseen">
+	<string id="ui_mcm_goodwill_overhaul_unseen">
 		<text>Unseen kills are free</text>
 	</string>
-	<string id="ui_mcm_second_chance_unseen_desc">
+	<string id="ui_mcm_goodwill_overhaul_unseen_desc">
 		<text>On: killing an NPC costs no goodwill or reputation if none of their comrades noticed. If one sees you or the victim at your first hit or at the kill, you lose everything as usual. Off: every kill costs goodwill and reputation, seen or not.</text>
 	</string>
-	<string id="ui_mcm_second_chance_hear_dist">
+	<string id="ui_mcm_goodwill_overhaul_hear_dist">
 		<text>Unseen kills: hearing distance (meters)</text>
 	</string>
-	<string id="ui_mcm_second_chance_hear_dist_desc">
+	<string id="ui_mcm_goodwill_overhaul_hear_dist_desc">
 		<text>How far from you a shot without a silencer or an explosion is heard. Higher: harder to stay unnoticed. 0: only sight counts. Silenced shots, stabs and blows are never heard. Walls make no difference.</text>
 	</string>
-	<string id="ui_mcm_second_chance_debug">
+	<string id="ui_mcm_goodwill_overhaul_debug">
 		<text>Debug log</text>
 	</string>
-	<string id="ui_mcm_second_chance_debug_desc">
+	<string id="ui_mcm_goodwill_overhaul_debug_desc">
 		<text>Writes recorded and forgiven grudges to the game log. Only needed for bug reports.</text>
 	</string>
-	<string id="ui_mcm_second_chance_disguise_hours">
+	<string id="ui_mcm_goodwill_overhaul_disguise_hours">
 		<text>Disguise: hours until forgiven</text>
 	</string>
-	<string id="ui_mcm_second_chance_disguise_hours_desc">
+	<string id="ui_mcm_goodwill_overhaul_disguise_hours_desc">
 		<text>Game hours, counted from your last attack in disguise, before those grudges end. Sleeping counts. You must also be on another map. 0: forgiven as soon as you leave.</text>
 	</string>
-	<string id="ui_mcm_second_chance_messages">
+	<string id="ui_mcm_goodwill_overhaul_messages">
 		<text>Show messages</text>
 	</string>
-	<string id="ui_mcm_second_chance_messages_desc">
+	<string id="ui_mcm_goodwill_overhaul_messages_desc">
 		<text>On: a short message tells you when an accident is forgiven and when grudges from your disguise have ended.</text>
 	</string>
-	<string id="st_second_chance_accident">
+	<string id="st_goodwill_overhaul_accident">
 		<text>They accept that it was an accident.</text>
 	</string>
-	<string id="st_second_chance_disguise">
+	<string id="st_goodwill_overhaul_disguise">
 		<text>The talk has died down: what you did in disguise is no longer held against you.</text>
 	</string>
 </string_table>

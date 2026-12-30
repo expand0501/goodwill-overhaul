@@ -1,6 +1,6 @@
 # In-game tests
 
-Turn the debug log on in MCM; search the log for `[second_chance]`.
+Turn the debug log on in MCM; search the log for `[goodwill_overhaul]`.
 
 Accidents (no disguise)
 1. Hit a neutral NPC once, holster. Expected: "accident forgiven"; the group stops shooting. Note how long it takes.

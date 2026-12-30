@@ -14,7 +14,7 @@ matter to a personal grudge. With this mod they forgive you:
 Install with MO2; it can be added or removed mid-playthrough. See the
 [English instructions](src/README_EN.txt) or the [Russian instructions](src/README_RU.txt).
 
-Report issues with the MO2 profile, engine build, MCM settings and the relevant `[second_chance]` lines from the X-Ray log.
+Report issues with the MO2 profile, engine build, MCM settings and the relevant `[goodwill_overhaul]` lines from the X-Ray log.
 
 By Expand. Ideas from Smart Standdown by Jack_Harris and Goodwill Reset by eslider.
 

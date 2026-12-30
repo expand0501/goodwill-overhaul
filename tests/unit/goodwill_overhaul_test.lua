@@ -47,7 +47,7 @@ local function world(o)
 	if w.cfg.disguise_hours == nil then w.cfg.disguise_hours = 0 end
 	w.hours, w.tips = 0, {}
 	local function ctime(s) return { s = s, diffSec = function(a, b) return a.s - b.s end } end
-	w.env = T.load_script("second_chance", {
+	w.env = T.load_script("goodwill_overhaul", {
 		game = { get_game_time = function() return ctime(w.hours * 3600) end },
 		utils_data = { CTime_to_table = function(t) return { s = t.s } end, CTime_from_table = function(t) return ctime(t.s) end },
 		news_manager = { send_tip = function(_, id) w.tips[#w.tips + 1] = id end },
@@ -442,7 +442,7 @@ end)
 
 T.test("a save made with 0.1.0 loads", function()
 	local w = stealth() w.hit(1)
-	local m = {} w.cb.save_state(m) m.second_chance.cases = nil w.cb.load_state(m)
+	local m = {} w.cb.save_state(m) m.goodwill_overhaul.cases = nil w.cb.load_state(m)
 	w.hit(1) w.kill(1) T.eq(w.tax, 0)
 end)
 
@@ -590,7 +590,7 @@ T.test("messages: accident and disguise, only with the switch on", function()
 		local w = world({ cfg = { messages = on } })
 		w.disguised = false w.add(1, 1) w.hit(1) w.holster()
 		w.disguised = true w.add(2, 2) w.hit(2) w.tick() w.travel("l02")
-		T.eq(table.concat(w.tips, ","), on and "st_second_chance_accident,st_second_chance_disguise" or "")
+		T.eq(table.concat(w.tips, ","), on and "st_goodwill_overhaul_accident,st_goodwill_overhaul_disguise" or "")
 	end
 end)
 
@@ -774,7 +774,7 @@ T.test("an NPC with the id of a gone one inherits nothing", function()
 end)
 
 T.test("a save of 0.3.1-test1 loads", function()
-	local w = two_victims() w.hit(1) w.next() local m = {} w.cb.save_state(m) local led = m.second_chance
+	local w = two_victims() w.hit(1) w.next() local m = {} w.cb.save_state(m) local led = m.goodwill_overhaul
 	for _, case in pairs(led.cases) do case.seen = true end led.masked_hit = { [1] = false, [4] = true } led.forgave = { [4] = true }
 	w.cb.load_state(m) w.cb.actor_on_update() w.hit(4) w.kill(4) w.kill(1) T.eq(w.npc[5].good, -2300, "what was seen before stays lost")
 end)

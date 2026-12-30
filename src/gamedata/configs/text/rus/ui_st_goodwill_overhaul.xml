@@ -1,79 +1,79 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- Goodwill Overhaul 0.3.1-test4 by Expand -->
+<!-- Goodwill Overhaul 0.3.1-test5 by Expand -->
 <string_table>
-	<string id="ui_mcm_menu_second_chance">
+	<string id="ui_mcm_menu_goodwill_overhaul">
 		<text>Goodwill Overhaul</text>
 	</string>
-	<string id="ui_mcm_second_chance_title">
+	<string id="ui_mcm_goodwill_overhaul_title">
 		<text>Goodwill Overhaul</text>
 	</string>
-	<string id="ui_mcm_second_chance_credits">
+	<string id="ui_mcm_goodwill_overhaul_credits">
 		<text>Goodwill Overhaul от Expand. NPC прощают случайное попадание, если вовремя убрать оружие, а со временем и то, что вы сделали под маскировкой. Незамеченные убийства ничего не стоят. Изменения применяются сразу.</text>
 	</string>
-	<string id="ui_mcm_second_chance_accidents">
+	<string id="ui_mcm_goodwill_overhaul_accidents">
 		<text>Прощать случайные попадания</text>
 	</string>
-	<string id="ui_mcm_second_chance_accidents_desc">
+	<string id="ui_mcm_goodwill_overhaul_accidents_desc">
 		<text>Вкл.: если вы попали в нейтрального или дружественного NPC и затем убрали оружие, он и его группа вас прощают. Действует один раз на группу за посещение локации и не действует, если вы кого-то из них убили. Выкл.: убранное оружие ничего не меняет.</text>
 	</string>
-	<string id="ui_mcm_second_chance_max_hits">
+	<string id="ui_mcm_goodwill_overhaul_max_hits">
 		<text>Случайность: допустимо попаданий</text>
 	</string>
-	<string id="ui_mcm_second_chance_max_hits_desc">
+	<string id="ui_mcm_goodwill_overhaul_max_hits_desc">
 		<text>Сколько ваших выстрелов или ударов может попасть в группу, чтобы это ещё считалось случайностью. Выстрел дробью - одно попадание. Действует, только если включено "Прощать случайные попадания".</text>
 	</string>
-	<string id="ui_mcm_second_chance_holster_time">
+	<string id="ui_mcm_goodwill_overhaul_holster_time">
 		<text>Случайность: время убрать оружие (секунды)</text>
 	</string>
-	<string id="ui_mcm_second_chance_holster_time_desc">
+	<string id="ui_mcm_goodwill_overhaul_holster_time_desc">
 		<text>Сколько времени после первого попадания можно убрать оружие и получить прощение. Действует, только если включено "Прощать случайные попадания".</text>
 	</string>
-	<string id="ui_mcm_second_chance_disguise">
+	<string id="ui_mcm_goodwill_overhaul_disguise">
 		<text>Прощать сделанное под маскировкой</text>
 	</string>
-	<string id="ui_mcm_second_chance_disguise_desc">
+	<string id="ui_mcm_goodwill_overhaul_disguise_desc">
 		<text>Вкл.: NPC, ставшие враждебными из-за ваших попаданий и убийств под маскировкой, прощают вас, когда вы ушли с локации и прошло время. Выкл.: остаются враждебными. Отношение группировки и репутацию это правило не возвращает.</text>
 	</string>
-	<string id="ui_mcm_second_chance_expose_keeps">
+	<string id="ui_mcm_goodwill_overhaul_expose_keeps">
 		<text>Раскрытие сохраняет обиды</text>
 	</string>
-	<string id="ui_mcm_second_chance_expose_keeps_desc">
+	<string id="ui_mcm_goodwill_overhaul_expose_keeps_desc">
 		<text>Вкл.: если вас раскрыли, после ухода с локации ничего из сделанного за это посещение не прощается. Выкл.: сделанное до раскрытия всё равно прощается. На случайные попадания не влияет.</text>
 	</string>
-	<string id="ui_mcm_second_chance_unseen">
+	<string id="ui_mcm_goodwill_overhaul_unseen">
 		<text>Незамеченные убийства без последствий</text>
 	</string>
-	<string id="ui_mcm_second_chance_unseen_desc">
+	<string id="ui_mcm_goodwill_overhaul_unseen_desc">
 		<text>Вкл.: убийство NPC не портит отношение и репутацию, если никто из его товарищей ничего не заметил. Если кто-то из них видит вас или жертву при первом попадании или в момент убийства, вы теряете всё как обычно. Выкл.: отношение и репутация падают за любое убийство.</text>
 	</string>
-	<string id="ui_mcm_second_chance_hear_dist">
+	<string id="ui_mcm_goodwill_overhaul_hear_dist">
 		<text>Незамеченные убийства: слышимость (метры)</text>
 	</string>
-	<string id="ui_mcm_second_chance_hear_dist_desc">
+	<string id="ui_mcm_goodwill_overhaul_hear_dist_desc">
 		<text>Как далеко от вас слышны выстрел без глушителя и взрыв. Чем больше, тем труднее остаться незамеченным. 0: важно только зрение. Выстрелы с глушителем, удары ножом и прикладом не слышны. Стены не учитываются.</text>
 	</string>
-	<string id="ui_mcm_second_chance_debug">
+	<string id="ui_mcm_goodwill_overhaul_debug">
 		<text>Отладочный лог</text>
 	</string>
-	<string id="ui_mcm_second_chance_debug_desc">
+	<string id="ui_mcm_goodwill_overhaul_debug_desc">
 		<text>Записывает в лог игры запомненные и прощённые обиды. Нужен только для сообщений об ошибках.</text>
 	</string>
-	<string id="ui_mcm_second_chance_disguise_hours">
+	<string id="ui_mcm_goodwill_overhaul_disguise_hours">
 		<text>Маскировка: часов до прощения</text>
 	</string>
-	<string id="ui_mcm_second_chance_disguise_hours_desc">
+	<string id="ui_mcm_goodwill_overhaul_disguise_hours_desc">
 		<text>Сколько игровых часов после последнего нападения под маскировкой должно пройти. Сон считается. Нужно также находиться на другой локации. 0: прощают сразу после ухода.</text>
 	</string>
-	<string id="ui_mcm_second_chance_messages">
+	<string id="ui_mcm_goodwill_overhaul_messages">
 		<text>Показывать сообщения</text>
 	</string>
-	<string id="ui_mcm_second_chance_messages_desc">
+	<string id="ui_mcm_goodwill_overhaul_messages_desc">
 		<text>Вкл.: короткое сообщение о том, что случайность прощена или что обиды за сделанное под маскировкой забыты.</text>
 	</string>
-	<string id="st_second_chance_accident">
+	<string id="st_goodwill_overhaul_accident">
 		<text>Они поверили, что это была случайность.</text>
 	</string>
-	<string id="st_second_chance_disguise">
+	<string id="st_goodwill_overhaul_disguise">
 		<text>Разговоры утихли: то, что вы сделали под маскировкой, вам больше не припоминают.</text>
 	</string>
 </string_table>

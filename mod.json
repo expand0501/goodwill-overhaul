@@ -1,14 +1,14 @@
 {
   "name": "Goodwill Overhaul",
-  "version": "0.3.1-test4",
+  "version": "0.3.1-test5",
   "zip": "Goodwill_Overhaul_by_Expand_{version}",
   "zipLegacy": ["No_Hard_Feelings_by_Expand_{version}", "Second_Chance_by_Expand_{version}"],
   "indexNote": "formerly Second Chance",
   "versionFiles": [
     "src/README_EN.txt",
     "src/README_RU.txt",
-    "src/gamedata/scripts/second_chance.script",
-    "src/gamedata/configs/text/eng/ui_st_second_chance.xml",
-    "src/gamedata/configs/text/rus/ui_st_second_chance.xml"
+    "src/gamedata/scripts/goodwill_overhaul.script",
+    "src/gamedata/configs/text/eng/ui_st_goodwill_overhaul.xml",
+    "src/gamedata/configs/text/rus/ui_st_goodwill_overhaul.xml"
   ]
 }
