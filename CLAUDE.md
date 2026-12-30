@@ -69,7 +69,8 @@ some game hours later, once the player is on another map; a kill nobody noticed 
 
 - 0.3.1-test1: accident behind a window and an unseen script kill played in game once (`docs/history.md`, 2026-12-30). Offline tests
   only: weapon moved to the backpack, hit with empty hands, the new rule for seen kills, the Low fixes.
-- 0.3.1-test2: several victims in one group are proven offline only (suite `sc`, scenario `victims`, never got past its setup).
+- 0.3.1-test2: several unseen victims in one group played in game once (`docs/history.md`); one of them attacked in sight (strict
+  rule): offline tests only.
 - Known limits from the review of 0.3.1-test1 (`docs/reviews/2026-12-30-code-review-0.3.1-test1.md`): findings 9 and 10.
 - Known limits from the review of 0.3.0: `docs/reviews/2026-12-29-code-review-0.3.0.md`, status line. An attack left unsettled in a
   0.3.0 save does not give its 350 reputation back.

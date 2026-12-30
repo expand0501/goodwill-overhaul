@@ -6,7 +6,11 @@ Profile `Claude Test` (live link), Quark, save `claude_test`, suite `sc`, script
 
 - 20261230-133645: `window` and `takedown` PASS on the final code (same checks as in test1).
 - 20261230-133204, 20261230-133421: `victims` (two members hit and killed unseen) UNCLEAR, test faults: empty hands forgave the hit,
-  a test NPC was a witness, then no free place. Not proven in game: several victims in one group.
+  a test NPC was a witness, then no free place. 20261230-134020: UNCLEAR, the script hit has no weapon and counts as loud.
+- 20261230-134233: `victims` with hearing off. Goodwill -2000, -2100, -2300, not given back while the second victim lived, 0 after
+  his death. Reputation: 425 and 75 given back, end value 5 instead of 0. The runner says FAIL for that; the 5 are the engine's
+  reward for hitting a hostile NPC (`free_enemy_attack_reputation`), the test expected 0. Corrected, not rerun.
+- Not proven in game: an attack on a comrade in sight (strict rule).
 
 ## 0.3.1-test1: game runs (2026-12-30)
 
